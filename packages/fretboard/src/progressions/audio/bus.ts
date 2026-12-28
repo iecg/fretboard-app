@@ -21,6 +21,7 @@ import { _resetDrumKitSynths } from "./drumKit";
 import { _resetChordSynths } from "./instruments/index";
 import { _resetBassSynths } from "./bass";
 import { _resetMetronome } from "./metronome";
+import { registerTimelineClock } from "./timeline";
 
 const BUS_GAIN = 0.55;
 const SILENCE_RAMP_SECONDS = 0.02;
@@ -85,6 +86,7 @@ function tearDownForContextReplacement(): void {
   lastPlanKey = null;
   if (ctx) {
     unregisterAudioContext(ctx);
+    registerTimelineClock(null);
     try { ctx.close(); } catch { /* already closed */ }
   }
   ctx = null;
@@ -181,6 +183,8 @@ export function ensureProgressionAudio(): ProgressionAudio | null {
     layers = buildLayerBuses(ctx, bus);
     bindToneToProgressionContext({ ctx, bus, layers });
     registerAudioContext(ctx, "progression");
+    const activeCtx = ctx;
+    registerTimelineClock(() => activeCtx.currentTime);
   } catch (err) {
     // Dev-mode diagnostic — silent in production. The 2026-05-25 P2-T1
     // regression (Tone.Draw.expiration assignment on undefined) hid in

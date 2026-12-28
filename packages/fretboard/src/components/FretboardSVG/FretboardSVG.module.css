@@ -230,10 +230,13 @@
 }
 
 /* Root roles (key-tonic, chord-root) are intentionally glow-free —
-   their identity reads via the structural double-ring, not glow. */
-.fretboard-note[data-note-role="chord-tone-in-scale"],
-.fretboard-note[data-note-role="note-diatonic-chord"],
-.fretboard-note[data-note-role="chord-tone-outside-scale"] {
+   their identity reads via the structural double-ring, not glow.
+   Scope the glow filter to the static marker shape so animated descendants
+   (e.g. `.note-guide-ring-core` stroke-dashoffset) don't invalidate the blur
+   filter buffer every frame during playback. */
+.fretboard-note[data-note-role="chord-tone-in-scale"] > :is(circle, path, polygon):not(.note-target-backing),
+.fretboard-note[data-note-role="note-diatonic-chord"] > :is(circle, path, polygon):not(.note-target-backing),
+.fretboard-note[data-note-role="chord-tone-outside-scale"] > :is(circle, path, polygon):not(.note-target-backing) {
   filter: var(--fretboard-svg-glow-orange-url);
 }
 

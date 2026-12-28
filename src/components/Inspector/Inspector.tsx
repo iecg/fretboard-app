@@ -1,18 +1,24 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import * as RadixTabs from "@radix-ui/react-tabs";
 import { useAtom } from "jotai";
 import { useTranslation } from "../../hooks/useTranslation";
 import { INSPECTOR_TABS, type InspectorTabId } from "./tabs";
 import { inspectorActiveTabAtom } from "../../store/inspectorAtoms";
 import { ViewTab } from "./ViewTab";
-import { SongControls } from "../SongControls/SongControls";
 import styles from "./Inspector.module.css";
+
+// Code-split: SongControls is the heaviest control subtree; load on first open.
+const SongControls = lazy(() =>
+  import("../SongControls/SongControls").then((m) => ({ default: m.SongControls })),
+);
 
 const TAB_BODIES: Record<InspectorTabId, () => ReactNode> = {
   view: () => <ViewTab />,
   song: () => (
     <div className={styles.tabBody} data-inspector-tab="song">
-      <SongControls />
+      <Suspense fallback={null}>
+        <SongControls />
+      </Suspense>
     </div>
   ),
 };

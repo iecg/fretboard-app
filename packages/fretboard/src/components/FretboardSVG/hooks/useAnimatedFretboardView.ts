@@ -108,10 +108,7 @@ export function buildAnimatedFretboardNotes({
  * misses and rebuilds a fresh, correct object) — there is NO correctness bug.
  * If concurrent fretboards ever become a thing, key this cache per-instance.
  */
-let renderedNoteCache = new Map<
-  string,
-  { sig: string; result: RenderedFretboardNote }
->();
+let renderedNoteCache = new Map<string, RenderedFretboardNote>();
 
 /**
  * Cheap signature of EXACTLY the fields that affect the rendered output of a
@@ -125,19 +122,13 @@ let renderedNoteCache = new Map<
  * cached note whose only change is that field will keep its old object
  * reference and render STALE (the memoized per-note component will bail).
  */
-function renderedNoteSignature(
-  note: RenderedFretboardNote,
-): string {
-  const emph = note.applyLensEmphasis;
-  return `${note.stringIndex}|${note.fretIndex}|${note.noteName}|${note.octave}|${note.noteClass}|${note.displayName}|${note.displayValue}|${note.cx}|${note.cy}|${note.applyDimOpacity}|${emph.opacityBoost}|${emph.radiusBoost}|${emph.transitionRole ?? ""}|${emph.guideTargetLabel ?? ""}|${note.isHidden}|${note.isTension}|${note.isGuideTone}|${note.fullChordShape ?? ""}|${note.isInRegion}`;
-}
-
 function isRenderedNoteMatch(
   prev: RenderedFretboardNote,
   note: NoteData,
   cx: number,
+  cy: number,
 ): boolean {
-  if (prev.cx !== cx) return false;
+  if (prev.cx !== cx || prev.cy !== cy) return false;
   if (
     prev.stringIndex !== note.stringIndex ||
     prev.fretIndex !== note.fretIndex ||
@@ -173,25 +164,22 @@ export function buildRenderedFretboardNotes({
   const prevCache = renderedNoteCache;
   // Fresh map seeded from the previous pass; only keys touched this pass are
   // retained, so removed/reconfigured positions cannot accumulate.
-  const nextCache = new Map<
-    string,
-    { sig: string; result: RenderedFretboardNote }
-  >();
+  const nextCache = new Map<string, RenderedFretboardNote>();
 
   const result = noteData.map((note) => {
     const key = `${note.stringIndex}-${note.fretIndex}`;
     const cx = fretCenterX(note.fretIndex);
+    const cy = stringYAt(note.stringIndex, cx);
     const prev = prevCache.get(key);
 
-    if (prev && isRenderedNoteMatch(prev.result, note, cx)) {
+    if (prev && isRenderedNoteMatch(prev, note, cx, cy)) {
       // Cache hit — reuse the stable object reference directly without allocations.
       nextCache.set(key, prev);
-      return prev.result;
+      return prev;
     }
 
-    const positioned: RenderedFretboardNote = { ...note, cx, cy: stringYAt(note.stringIndex, cx) };
-    const sig = renderedNoteSignature(positioned);
-    nextCache.set(key, { sig, result: positioned });
+    const positioned: RenderedFretboardNote = { ...note, cx, cy };
+    nextCache.set(key, positioned);
     return positioned;
   });
 

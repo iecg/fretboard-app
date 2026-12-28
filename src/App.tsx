@@ -132,9 +132,6 @@ function AppContent() {
   useEffect(() => {
     const prefetchAll = () => {
       prefetchAudioModule();
-      // Warm the Tone.js progression engine module cache so first play does
-      // not wait for the full dynamic-import cascade at click time.
-      void import("@fretflow/fretboard/progressions/audio/progressionAudioEngine");
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(prefetchAll);
