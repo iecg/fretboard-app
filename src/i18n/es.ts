@@ -368,4 +368,14 @@ export const es: Dictionary = {
     closeOverlay: "Cerrar panel de superposición",
     closeSong: "Cerrar panel de canción",
   },
+  boardLegend: {
+    label: "Leyenda de roles de nota",
+    toggle: "Leyenda",
+    root: "Tónica",
+    guide: "Guía",
+    chord: "Acorde",
+    scale: "Escala",
+    chromatic: "Cromática",
+    next: "Siguiente",
+  },
 };

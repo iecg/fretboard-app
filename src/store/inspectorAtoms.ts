@@ -1,4 +1,9 @@
 import { atom } from "jotai";
+import { atomWithStorage } from "jotai/utils";
 import type { InspectorTabId } from "../components/Inspector/tabs";
 
 export const inspectorActiveTabAtom = atom<InspectorTabId>("view");
+export const showBoardLegendAtom = atomWithStorage<boolean>(
+  "fretflow:show-board-legend",
+  false,
+);

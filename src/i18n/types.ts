@@ -337,6 +337,16 @@ export interface Dictionary {
     closeOverlay: string;
     closeSong: string;
   };
+  boardLegend: {
+    label: string;
+    toggle: string;
+    root: string;
+    guide: string;
+    chord: string;
+    scale: string;
+    chromatic: string;
+    next: string;
+  };
 }
 
 export type SupportedLanguage = "en" | "es";
