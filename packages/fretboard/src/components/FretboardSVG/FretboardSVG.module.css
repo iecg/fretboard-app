@@ -240,6 +240,30 @@
   filter: var(--fretboard-svg-glow-orange-url);
 }
 
+/* Mobile / tablet-split performance: skip expensive software SVG filter passes
+   (full-neck feTurbulence noise + dozens of per-note feDropShadow blur buffers)
+   that stall mobile GPUs/CPUs on paint, zoom, scroll, and chord changes. */
+/* stylelint-disable selector-pseudo-class-no-unknown */
+:global([data-layout-tier="mobile"]) .wood-noise-layer,
+:global([data-layout-variant="tablet-split"]) .wood-noise-layer {
+  display: none;
+}
+
+:global([data-layout-tier="mobile"]) .svg-shadow-layer,
+:global([data-layout-variant="tablet-split"]) .svg-shadow-layer {
+  filter: none;
+}
+
+:global([data-layout-tier="mobile"]) .fretboard-note[data-note-role="chord-tone-in-scale"] > :is(circle, path, polygon):not(.note-target-backing),
+:global([data-layout-tier="mobile"]) .fretboard-note[data-note-role="note-diatonic-chord"] > :is(circle, path, polygon):not(.note-target-backing),
+:global([data-layout-tier="mobile"]) .fretboard-note[data-note-role="chord-tone-outside-scale"] > :is(circle, path, polygon):not(.note-target-backing),
+:global([data-layout-variant="tablet-split"]) .fretboard-note[data-note-role="chord-tone-in-scale"] > :is(circle, path, polygon):not(.note-target-backing),
+:global([data-layout-variant="tablet-split"]) .fretboard-note[data-note-role="note-diatonic-chord"] > :is(circle, path, polygon):not(.note-target-backing),
+:global([data-layout-variant="tablet-split"]) .fretboard-note[data-note-role="chord-tone-outside-scale"] > :is(circle, path, polygon):not(.note-target-backing) {
+  filter: none;
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
+
 /* Target backing disc — a translucent incoming-hue fill BEHIND the marker that
    ground-lifts a recessed (hollow) target note so the ring has a body to frame.
    Invisible under an opaque chord-note fill (it sits behind the shape), visible

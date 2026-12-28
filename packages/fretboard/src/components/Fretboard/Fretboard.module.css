@@ -68,6 +68,7 @@
   overflow-x: auto;
   overflow-y: visible;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 /* stylelint-enable selector-pseudo-class-no-unknown */
 

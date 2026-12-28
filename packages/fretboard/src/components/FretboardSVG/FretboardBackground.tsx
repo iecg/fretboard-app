@@ -52,6 +52,7 @@ export const FretboardBackground = memo(
           fill="#000"
           filter={svgDefUrl(woodGrainFilterId)}
           opacity={0.92}
+          className={styles["wood-noise-layer"]}
         />
         <rect
           x={0}
@@ -61,6 +62,7 @@ export const FretboardBackground = memo(
           fill="#000"
           filter={svgDefUrl("wood-highlights-filter")}
           opacity={0.6}
+          className={styles["wood-noise-layer"]}
         />
         <rect
           x={0}
@@ -70,6 +72,7 @@ export const FretboardBackground = memo(
           fill="#000"
           filter={svgDefUrl("wood-pores-filter")}
           opacity={0.5}
+          className={styles["wood-noise-layer"]}
         />
         <rect
           x={0}
@@ -107,7 +110,10 @@ export const FretboardBackground = memo(
     }
 
     const stringShadows = (
-      <g filter={svgDefUrl("string-shadow-blur")}>
+      <g
+        filter={svgDefUrl("string-shadow-blur")}
+        className={styles["svg-shadow-layer"]}
+      >
         {tuning.map((_openString, stringIndex) => {
           const yLeft = stringYAt(stringIndex, 0);
           const yRight = stringYAt(stringIndex, neckWidthPx);
@@ -228,7 +234,12 @@ export const FretboardBackground = memo(
             </g>
           )}
           {fretWires}
-          <g filter={svgDefUrl("inlay-shadow")}>{inlays}</g>
+          <g
+            filter={svgDefUrl("inlay-shadow")}
+            className={styles["svg-shadow-layer"]}
+          >
+            {inlays}
+          </g>
           {strings}
         </g>
         <path
