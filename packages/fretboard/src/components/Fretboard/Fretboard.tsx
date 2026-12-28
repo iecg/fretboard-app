@@ -14,6 +14,7 @@ const LazyFretboardSVG = lazy(() =>
   import("../FretboardSVG/FretboardSVG").then((m) => ({ default: m.FretboardSVG }))
 );
 import { getFretboardScale, getWireX } from "../FretboardSVG/fretboardGeometry";
+import { computeVisibleFretRange, type FretRangeState } from "./fretRangeUtils";
 import { FretboardSkeleton } from "./FretboardSkeleton";
 import { useFretboardTopologyModel, type ShapeScope, type ActiveShapeType } from "../../hooks/useFretboardTopologyModel";
 import { useEmphasisContext } from "../FretboardSVG/hooks/useEmphasisContext";
@@ -333,16 +334,74 @@ export function Fretboard(props: FretboardProps) {
   }, [tuning, onFretClickProp, audioMode, eventSink]);
 
   const neckWidth = totalColumns * effectiveZoom;
+  const [fretRange, setFretRange] = useState<FretRangeState>({
+    firstFret: startFret,
+    lastFret: startFret,
+    canScrollLeft: false,
+    canScrollRight: false,
+  });
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !hasOverflow) {
+      setFretRange({
+        firstFret: startFret,
+        lastFret: Math.min(maxFret, Math.max(startFret, endFret - 1)),
+        canScrollLeft: false,
+        canScrollRight: false,
+      });
+      return;
+    }
+
+    const update = () => {
+      const next = computeVisibleFretRange({
+        scrollLeft: el.scrollLeft,
+        clientWidth: el.clientWidth,
+        startFret,
+        endFret,
+        maxFret,
+        neckWidth,
+        stringRowPx,
+      });
+      setFretRange((prev) =>
+        prev.firstFret === next.firstFret &&
+        prev.lastFret === next.lastFret &&
+        prev.canScrollLeft === next.canScrollLeft &&
+        prev.canScrollRight === next.canScrollRight
+          ? prev
+          : next,
+      );
+    };
+
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [hasOverflow, startFret, endFret, maxFret, neckWidth, stringRowPx]);
 
   return (
     <div
       className={styles["fretboard-outer"]}
       data-testid="fretboard-outer"
+      data-scroll-left={fretRange.canScrollLeft ? "true" : undefined}
+      data-scroll-right={fretRange.canScrollRight ? "true" : undefined}
       aria-label="Interactive guitar fretboard"
       style={{
         minHeight: `${tuning.length * stringRowPx + 24}px`
       }}
     >
+      {hasOverflow && (
+        <div
+          className={styles["fret-range-chip"]}
+          data-testid="fret-range-indicator"
+          aria-live="polite"
+        >
+          Frets {fretRange.firstFret}–{fretRange.lastFret}
+        </div>
+      )}
       <div
         className={clsx(styles["fretboard-wrapper"], styles["hide-scrollbar"])}
         ref={scrollRef}

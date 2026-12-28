@@ -1,10 +1,46 @@
 .fretboard-outer {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
   height: 100%;
   gap: 0.55rem;
+}
+
+.fretboard-outer[data-scroll-left="true"]::before,
+.fretboard-outer[data-scroll-right="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fretboard-outer[data-scroll-left="true"]::before {
+  left: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.45), transparent);
+}
+
+.fretboard-outer[data-scroll-right="true"]::after {
+  right: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.45), transparent);
+}
+
+.fret-range-chip {
+  align-self: flex-end;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--surface-card-border);
+  background: var(--surface-app-panel, var(--bg-color));
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  pointer-events: none;
 }
 
 .fretboard-wrapper {
