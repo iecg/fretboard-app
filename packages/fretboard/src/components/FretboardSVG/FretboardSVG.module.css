@@ -126,7 +126,7 @@
 .fretboard-note:is(.scale-only, .color-tone) :is(circle, path, polygon) {
   fill: none;
   stroke: var(--fb-neutral-stroke);
-  stroke-width: 1.7;
+  stroke-width: 2;
 }
 
 /* Lead-in ghost — a next-chord target the active scale hides (e.g. the 3rd of
@@ -150,7 +150,7 @@
 .fretboard-note.note-inactive :is(circle, path, polygon) {
   fill: none;
   stroke: var(--fb-neutral-stroke);
-  stroke-width: 1.7;
+  stroke-width: 2;
 }
 
 /* Light-mode neutral-filled marker label override.
@@ -204,7 +204,13 @@
 :global([data-theme="modern-light"]) .fretboard-note:is(.scale-only, .color-tone, .incoming-ghost) text {
   fill: var(--fb-neutral-fill);
   stroke: var(--fb-neutral-stroke);
-  stroke-width: 1.6;
+  stroke-width: 2;
+}
+
+:global([data-theme="modern-dark"]) .fretboard-note:is(.scale-only, .color-tone, .incoming-ghost) text {
+  fill: #f5f5f7;
+  stroke: rgb(0 0 0 / 0.72);
+  stroke-width: 2.2;
 }
 
 /* Light-mode heavy stroke for FILLED markers only. Hollow context roles
