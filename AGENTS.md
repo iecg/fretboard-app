@@ -19,7 +19,7 @@ pnpm run ui:tokens             # flag undefined CSS token (var(--x)) references 
 pnpm run preview               # preview build locally
 ```
 
-**MANDATORY:** Run `lint` and `test` locally before opening a PR; run `build` too when the change touches types, imports, or the build graph (it's the slow one). Git hooks do **not** run these checks — `.githooks/pre-commit` only blocks direct commits to `main`. CI is the real gate, but running them locally first avoids burning a CI cycle.
+**MANDATORY:** Run `lint` and `test` locally before opening a PR; run `build` too when the change touches types, imports, or the build graph (it's the slow one). **If a PR changes the UI, update the visual regression snapshots** (see [Testing](#testing)). Git hooks do **not** run these checks — `.githooks/pre-commit` only blocks direct commits to `main`. CI is the real gate, but running them locally first avoids burning a CI cycle.
 
 ## Development Workflow
 
@@ -90,7 +90,7 @@ src/
 
 - **Vitest** + Testing Library for unit/component (jsdom). Coverage via `@vitest/coverage-v8`.
 - **Playwright** for e2e + visual regression. Configs: default (dev server), production (serves `dist/`), production-base, visual.
-- **Visual regression suites** under `e2e/`: `app-components`, `app-layout`, `app-mobile`, `app-overlays`, `fretboard-svg` — each with committed darwin + linux snapshots. Update via `pnpm run test:visual:update` (darwin) or `pnpm run test:visual:update:linux` (cross-platform).
+- **Visual regression suites** under `e2e/`: `app-components`, `app-layout`, `app-mobile`, `app-overlays`, `fretboard-svg` — each with committed darwin + linux snapshots. **If a PR changes the UI (layout, colors, spacing, filters, or visible copy), the affected visual regression snapshots must be updated in that PR.** Update via `pnpm run test:visual:update` (darwin), `pnpm run test:visual:update:linux` (cross-platform), or by pulling the rendered `*-actual.png` files from CI's `playwright-visual-results` artifact and committing them to the matching `-chromium-linux.png` paths.
 - **a11y:** `vitest-axe` + `eslint-plugin-jsx-a11y`.
 
 ## Reference docs (read on demand — do not preload)

@@ -26,6 +26,7 @@
  */
 import { markAudioActivity, registerAudioContext } from "./audioIdleSuspend";
 import { probeOutputHealth } from "./audioOutputHealth";
+import { enablePlaybackAudioSession } from "./toneInit";
 
 const AUDIO_CONFIG = {
   /** Master volume in linear gain. */
@@ -132,6 +133,7 @@ class GuitarSynth {
   }
 
   async resume(): Promise<void> {
+    enablePlaybackAudioSession();
     this.init();
     if (this.unsupported || !this.ctx) return;
     try {
@@ -168,6 +170,7 @@ class GuitarSynth {
 
   async playNote(frequency: number): Promise<void> {
     if (this.isMuted) return;
+    enablePlaybackAudioSession();
     this.init();
     if (this.unsupported || !this.ctx || !this.masterGain || !this.filter || !this.wave) return;
 
