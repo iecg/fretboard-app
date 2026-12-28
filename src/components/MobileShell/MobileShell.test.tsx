@@ -55,4 +55,22 @@ describe("MobileShell", () => {
       "overlay",
     );
   });
+
+  it("does not render a blocking rotate-to-portrait alert overlay", () => {
+    renderWithAtoms(
+      <MobileShell
+        layoutTier="mobile"
+        layoutVariant="mobile"
+        header={null}
+        transport={null}
+        track={null}
+        panel={null}
+        dock={null}
+      >
+        <div data-testid="fret" />
+      </MobileShell>,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByTestId("fret")).toBeInTheDocument();
+  });
 });

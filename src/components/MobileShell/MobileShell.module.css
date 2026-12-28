@@ -13,6 +13,12 @@
   overflow: hidden;
 }
 
+/* Portrait keeps header + transport stacked vertically; phone landscape switches
+   .topBar to a single horizontal strip (below). */
+.topBar {
+  display: contents;
+}
+
 .header,
 .transport,
 .track {
@@ -79,75 +85,30 @@
   }
 }
 
-/* Portrait-lock overlay — owned by the mobile shell (the only shell that
-   renders at viewport ≤ 767px, where the show rule below fires). CSS-only;
-   relocated verbatim from the former global .rotate-overlay rules in
-   src/styles/App.css. */
-.rotateOverlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: var(--surface-base, #1c1c1e);
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-
-.rotateOverlayContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  text-align: center;
-}
-
-.rotateOverlayIcon {
-  width: 3rem;
-  height: 3rem;
-  color: var(--text-muted, #a0a0a5);
-  animation: rotate-hint 2s ease-in-out infinite;
-}
-
-@keyframes rotate-hint {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-
-  25% {
-    transform: rotate(-90deg);
-  }
-
-  50% {
-    transform: rotate(-90deg);
-  }
-
-  75% {
-    transform: rotate(0deg);
-  }
-}
-
-.rotateOverlayMessage {
-  font-size: 1rem;
-  color: var(--text-main, #f5f5f7);
-  margin: 0;
-  max-width: 20rem;
-  line-height: 1.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rotateOverlayIcon {
-    animation: none;
-    transform: rotate(-90deg);
-  }
-}
-
-/* Show only on mobile-tier landscape viewports. width ≤ 767px is always the
-   mobile tier (BREAKPOINTS.mobileMax), where MobileShell renders — so this
-   preserves the exact visibility of the former global rule. */
-@media (max-width: 767px) and (orientation: landscape) {
-  .rotateOverlay {
+/* Playable phone landscape mode: combine header + transport into one slim row
+   and tighten stage padding so the fretboard spans the full landscape width. */
+@media (max-width: 932px) and (max-height: 460px) and (orientation: landscape) {
+  .topBar {
+    flex: none;
     display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--surface-card-border);
+  }
+
+  .header {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .transport {
+    flex: none;
+  }
+
+  .stage {
+    padding-block: 4px 6px;
+    gap: 4px;
   }
 }
