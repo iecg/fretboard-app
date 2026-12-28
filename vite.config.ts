@@ -106,8 +106,9 @@ export default defineConfig({
             },
             {
               name: 'vendor-tone',
-              test: /node_modules[\\/]tone[\\/]/,
+              test: /node_modules[\\/](tone|standardized-audio-context|automation-events)[\\/]/,
               priority: 9,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'vendor-theory',
@@ -125,34 +126,48 @@ export default defineConfig({
               priority: 5,
             },
             {
-              name: 'core',
-              test: (id: string) => id.includes('packages/core'),
-              priority: 4,
-            },
-            {
               name: 'progression-audio',
-              test: (id: string) => id.includes('packages/fretboard/src/progressions/audio'),
+              // Keep Tone-free metadata/clock modules (genres, patterns, timeline,
+              // visualClock, humanize, patch types/presets) out of this chunk so
+              // they don't pull vendor-tone into index.html's modulepreload graph.
+              test: (id: string) =>
+                id.includes('packages/fretboard/src/progressions/audio/') &&
+                /\/(bass|bus|drumKit|layerBuses|metronome|progressionAudioEngine|progressionPart|toneBus)\.ts$|\/instruments\/index\.ts$|\/sound\/buildSignalGraph\.ts$/.test(
+                  id,
+                ),
               priority: 7,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'guitar-audio',
-              test: (id: string) => id.includes('packages/fretboard/src/core/audio'),
+              test: (id: string) =>
+                id.includes('packages/fretboard/src/core/audio.ts') ||
+                id.includes('packages/fretboard/src/core/audioOutputHealth.ts'),
               priority: 7,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'fretboard-pkg',
               test: (id: string) => id.includes('packages/fretboard'),
               priority: 4,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'song-controls',
-              test: (id: string) => id.includes('src/components/SongControls') && !id.includes('node_modules'),
+              // Exclude progressionFocusIds (pure DOM ID constants imported by
+              // useKeyboardShortcuts) so song-controls stays lazy-loaded.
+              test: (id: string) =>
+                id.includes('src/components/SongControls') &&
+                !id.includes('progressionFocusIds') &&
+                !id.includes('node_modules'),
               priority: 3,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'status-bar',
               test: (id: string) => id.includes('src/components/StatusBar') && !id.includes('node_modules'),
               priority: 3,
+              includeDependenciesRecursively: false,
             },
           ],
         },
