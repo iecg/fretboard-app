@@ -204,14 +204,16 @@ function AppContent() {
     </Suspense>
   );
 
+  const bannersNode = (
+    <>
+      <SharedLinkBanner />
+      <InstallBanner canInstall={canInstall} onInstall={install} onDismiss={dismiss} />
+    </>
+  );
+
   return (
   <TooltipProvider>
   <>
-    {/* Shared-link + PWA-install banners are global (both layouts). On the
-        mobile sheet shell — a fixed inset:0 surface — they can be occluded;
-        refining their placement inside the shell is a tracked follow-up. */}
-    <SharedLinkBanner />
-    <InstallBanner canInstall={canInstall} onInstall={install} onDismiss={dismiss} />
     {/* Portrait-lock overlay lives inside MobileShell — the only shell that
         renders at the ≤ 767px mobile tier its show media query targets. */}
     {layout.useSheetShell ? (
@@ -219,6 +221,7 @@ function AppContent() {
         <MobileShell
           layoutTier={layout.tier}
           layoutVariant={layout.variant}
+          banners={bannersNode}
           header={headerNode}
           transport={<ShellTransport />}
           track={<ProgressionSummarySlot />}
@@ -239,7 +242,9 @@ function AppContent() {
         {settingsOverlayNode}
       </>
     ) : (
-      <MainLayoutWrapper
+      <>
+        {bannersNode}
+        <MainLayoutWrapper
         layoutTier={layout.tier}
         layoutVariant={layout.variant}
         isChordActive={!!chordType}
@@ -268,6 +273,7 @@ function AppContent() {
           rowScale={rowScale}
         />
       </MainLayoutWrapper>
+      </>
     )}
     {audioError && (
       <div role="alert" className="audio-error-banner">

@@ -16,7 +16,7 @@
 
   --track-accent: var(--faceplate-accent, #4DE4FF);
   --track-accent-dim: rgb(77 228 255 / 0.55);
-  --track-text-muted: rgb(193 218 235 / 0.32);
+  --track-text-muted: rgb(193 218 235 / 0.62);
 }
 
 /* ----------------------------------------------------------------------------

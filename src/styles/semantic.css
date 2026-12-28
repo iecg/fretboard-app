@@ -250,7 +250,7 @@
   --dc-border-active: rgb(77 228 255 / 0.6);
   --dc-fg: rgb(193 218 235 / 0.55);
   --dc-fg-strong: #4de4ff;
-  --dc-fg-muted: rgb(193 218 235 / 0.45);
+  --dc-fg-muted: rgb(193 218 235 / 0.62);
   --dc-glow-focus: 0 0 0 1px var(--dc-fg-strong), 0 0 10px rgb(77 228 255 / 0.45);
   --dc-glow-active:
     0 0 0 1px rgb(77 228 255 / 0.55), 0 0 14px rgb(77 228 255 / 0.32),
@@ -323,7 +323,7 @@
   --dc-border-active: rgb(20 112 136 / 0.65);
   --dc-fg: rgb(42 37 29 / 0.65);
   --dc-fg-strong: #147088;
-  --dc-fg-muted: rgb(42 37 29 / 0.45);
+  --dc-fg-muted: rgb(42 37 29 / 0.65);
   --dc-glow-focus: 0 0 0 1px #147088, 0 0 6px rgb(20 112 136 / 0.20);
   --dc-glow-active:
     0 0 0 1px rgb(20 112 136 / 0.40), 0 2px 6px rgb(20 112 136 / 0.12);
@@ -386,7 +386,7 @@
   --dc-border-active: rgb(77 228 255 / 0.6);
   --dc-fg: rgb(193 218 235 / 0.55);
   --dc-fg-strong: #4de4ff;
-  --dc-fg-muted: rgb(193 218 235 / 0.45);
+  --dc-fg-muted: rgb(193 218 235 / 0.62);
   --dc-glow-focus: 0 0 0 1px var(--dc-fg-strong), 0 0 10px rgb(77 228 255 / 0.45);
   --dc-glow-active:
     0 0 0 1px rgb(77 228 255 / 0.55), 0 0 14px rgb(77 228 255 / 0.32),

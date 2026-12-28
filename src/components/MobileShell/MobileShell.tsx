@@ -9,6 +9,8 @@ import styles from "./MobileShell.module.css";
 interface MobileShellProps {
   /** Fretboard stage content. */
   children: ReactNode;
+  /** Optional global banners (shared-link, install) rendered above the header. */
+  banners?: ReactNode;
   header: ReactNode;
   /** Always-visible playback strip (ShellTransport) — under the header. */
   transport: ReactNode;
@@ -30,6 +32,7 @@ interface MobileShellProps {
  */
 export function MobileShell({
   children,
+  banners,
   header,
   transport,
   track,
@@ -54,7 +57,7 @@ export function MobileShell({
           landscape. MobileShell also renders at tablet-split (768–1023px), but
           the show rule never fires there — identical to the old global
           behaviour. */}
-      <div className={styles.rotateOverlay} role="alert" aria-live="polite">
+      <div className={styles.rotateOverlay} role="alert">
         <div className={styles.rotateOverlayContent}>
           <svg
             className={styles.rotateOverlayIcon}
@@ -74,6 +77,7 @@ export function MobileShell({
           </p>
         </div>
       </div>
+      {banners}
       <div className={styles.header}>{header}</div>
       <div className={styles.transport}>{transport}</div>
       <div className={styles.track}>{track}</div>

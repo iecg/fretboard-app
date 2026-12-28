@@ -42,6 +42,20 @@
 }
 
 .cell:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   box-shadow: var(--dc-glow-focus);
+}
+
+/* Prevent 15-column squeeze (~20px cells) on mobile and bottom-sheet drawers. */
+:global([data-layout-tier="mobile"]) .grid,
+:global([data-placement="sheet"]) .grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+:global([data-layout-tier="mobile"]) .cell,
+:global([data-placement="sheet"]) .cell {
+  min-height: var(--size-touch-target);
+  font-size: 0.75rem;
 }

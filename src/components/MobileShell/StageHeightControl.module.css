@@ -3,7 +3,8 @@
 .heightControl {
   position: absolute;
   bottom: 12px;
-  right: 96px;
+  /* StageZoomControl is 2 touch targets + 8px gap anchored at right: 12px. */
+  right: calc(12px + 2 * var(--size-touch-target) + 16px);
   display: flex;
   flex-direction: row;
   gap: 8px;
@@ -15,6 +16,7 @@
 :global([data-mobile-panel="overlay"]) .heightControl,
 :global([data-mobile-panel="song"]) .heightControl {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 /* stylelint-enable selector-pseudo-class-no-unknown */
