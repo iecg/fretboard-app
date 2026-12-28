@@ -43,7 +43,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   font-weight: 400;
-  background-color: var(--bg-color);
+  isolation: isolate;
 }
 
 /* Paint the fixed viewport gradient on a dedicated pseudo-element instead of

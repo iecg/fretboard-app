@@ -175,3 +175,20 @@
   --chord-connector-color-7: #CC79A7; /* Okabe-Ito: reddish purple */
   --chord-connector-color-8: #F0E442; /* Okabe-Ito: yellow */
 }
+
+/* Mobile / tablet-split skip the procedural feTurbulence wood layers (#695),
+   which also carried a warm brown feColorMatrix wash. Bake that average tint
+   directly into the gradient stops for matching wood warmth at 0ms filter cost. */
+[data-layout-tier="mobile"],
+[data-layout-variant="tablet-split"] {
+  --fretboard-wood-top: #321e11;
+  --fretboard-wood-mid: #27180d;
+  --fretboard-wood-bottom: #1e120a;
+}
+
+[data-theme="modern-light"] [data-layout-tier="mobile"],
+[data-theme="modern-light"] [data-layout-variant="tablet-split"] {
+  --fretboard-wood-top: #c8a882;
+  --fretboard-wood-mid: #bb9264;
+  --fretboard-wood-bottom: #a97d4d;
+}

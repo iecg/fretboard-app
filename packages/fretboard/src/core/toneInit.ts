@@ -9,7 +9,25 @@ let started = false;
  * If the context is re-suspended (e.g. Safari idle suspension), this
  * will re-attempt Tone.start() on a later user gesture.
  */
+/**
+ * Opts out of iOS Safari's default "ambient" audio session (which is muted by
+ * the hardware Ring/Silent switch). Must run synchronously inside a user
+ * gesture handler before any async boundary on iOS Safari 16.4+.
+ */
+export function enablePlaybackAudioSession(): void {
+  if (typeof navigator === "undefined") return;
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession && nav.audioSession.type !== "playback") {
+      nav.audioSession.type = "playback";
+    }
+  } catch {
+    // Ignore read-only or unsupported audioSession implementations.
+  }
+}
+
 export async function ensureToneStarted(): Promise<void> {
+  enablePlaybackAudioSession();
   const Tone = await import("tone");
   if (started) {
     // Safari re-suspends AudioContext after extended idle. Detect and
