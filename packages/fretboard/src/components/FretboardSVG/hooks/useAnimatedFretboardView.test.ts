@@ -245,6 +245,28 @@ describe("buildRenderedFretboardNotes (object identity)", () => {
     expect(b[0]).toBe(a[0]);
     expect(b[1]).not.toBe(a[1]);
   });
+
+  it("invalidates the cached note when cy changes while cx stays identical", () => {
+    const noteData: NoteData[] = [
+      makeNote({ stringIndex: 1, fretIndex: 3, noteName: "D" }),
+    ];
+
+    const a = buildRenderedFretboardNotes({
+      noteData,
+      fretCenterX,
+      stringYAt: (stringIndex) => stringIndex * 20,
+    });
+    const b = buildRenderedFretboardNotes({
+      noteData,
+      fretCenterX,
+      stringYAt: (stringIndex) => stringIndex * 32,
+    });
+
+    expect(a[0].cy).toBe(20);
+    expect(b[0]).not.toBe(a[0]);
+    expect(b[0].cx).toBe(a[0].cx);
+    expect(b[0].cy).toBe(32);
+  });
 });
 
 describe("useAnimatedFretboardView — no per-frame recompute", () => {
