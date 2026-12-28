@@ -21,14 +21,15 @@ describe("useSheetShell flag", () => {
 });
 
 describe("stringRowPx (sheet shell: height-derived between header/transport/track and dock)", () => {
-  it("caps at 64 on common phone heights (board fills with breathing room)", () => {
-    // 844 - 64 - 56 - 56 - 48 - 46 = 574 → 95/row raw → capped to 64
+  it("caps at 64 on tall phone heights and scales on shorter ones", () => {
+    // 844 - 64 - 56 - 70 - 48 - 98 = 508 → 84/row raw → capped to 64
     expect(getResponsiveLayout(390, 844).stringRowPx).toBe(64);
-    expect(getResponsiveLayout(375, 667).stringRowPx).toBe(64);
+    // 667 - 336 = 331 → 55/row
+    expect(getResponsiveLayout(375, 667).stringRowPx).toBe(55);
   });
 
   it("clamps to the floor on very short viewports", () => {
-    // 460 - 270 = 190 → 31/row raw → clamped to 34
+    // 460 - 336 = 124 → 20/row raw → clamped to 34
     expect(getResponsiveLayout(390, 460).stringRowPx).toBe(34);
   });
 

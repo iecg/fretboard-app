@@ -76,9 +76,9 @@
   --token-mobile-panel-cover: 55dvh;
 
   /* Top anchor of the tall Song panel: measured mobile header (72) +
-     transport strip (56) + progression track (62). The tablet-split override
-     (taller header) lives in semantic.css. */
-  --token-mobile-song-panel-top: 190px;
+     transport strip (56) + progression track w/ 44px touch chips (76). The
+     tablet-split override (taller header) lives in semantic.css. */
+  --token-mobile-song-panel-top: 204px;
 
   --token-disabled-opacity: 0.3;
 

@@ -22,12 +22,12 @@ function setViewport(width: number, height: number) {
 
 describe("useLayoutMode", () => {
   describe("returns mobile tier layout for narrow viewport", () => {
-    it("tier is mobile and stringRowPx caps at 64 at 375x667", () => {
+    it("tier is mobile and stringRowPx derives from 336px chrome at 375x667", () => {
       setViewport(375, 667);
       const { result } = renderHook(() => useLayoutMode(), { wrapper });
       expect(result.current.tier).toBe("mobile");
-      // Height-derived: floor((667 - 270 chrome) / 6) = 66 → capped to 64.
-      expect(result.current.stringRowPx).toBe(64);
+      // Height-derived: floor((667 - 336 chrome) / 6) = 55.
+      expect(result.current.stringRowPx).toBe(55);
     });
   });
 

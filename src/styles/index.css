@@ -28,6 +28,11 @@
   --caged-g-bg: rgba(204, 121, 167, 0.18);  /* G #CC79A7 + 0.18 */
   background-color: var(--bg-color);
   color: var(--text-main);
+}
+
+/* Reserve the scrollbar gutter only outside the fixed, non-scrolling mobile
+   shell so mobile viewports keep their full width (contract L3). */
+:root:not(:has([data-testid="mobile-shell"])) {
   scrollbar-gutter: stable;
 }
 

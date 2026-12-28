@@ -247,6 +247,9 @@
   color: var(--faceplate-accent);
   text-shadow: var(--faceplate-accent-glow);
 }
+:global([data-presentation="sheet"]) .overlay-reset-btn {
+  min-height: var(--size-touch-target, 44px);
+}
 /* stylelint-enable selector-pseudo-class-no-unknown */
 
 .settings-overlay-drawer[data-layout-tier="mobile"] .settings-overlay-header {

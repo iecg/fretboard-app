@@ -86,9 +86,11 @@ export function MobileShell({
         className={styles.stage}
         data-testid="mobile-stage"
       >
-        {children}
-        <StageHeightControl />
-        <StageZoomControl />
+        <div className={styles.stageBoard}>{children}</div>
+        <div className={styles.stageControls}>
+          <StageHeightControl />
+          <StageZoomControl />
+        </div>
       </main>
       {panel}
       {dock}
