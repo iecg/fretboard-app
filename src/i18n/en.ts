@@ -368,4 +368,14 @@ export const en: Dictionary = {
     closeOverlay: "Close overlay panel",
     closeSong: "Close song panel",
   },
+  boardLegend: {
+    label: "Note role legend",
+    toggle: "Legend",
+    root: "Root",
+    guide: "Guide",
+    chord: "Chord",
+    scale: "Scale",
+    chromatic: "Chromatic",
+    next: "Next",
+  },
 };
