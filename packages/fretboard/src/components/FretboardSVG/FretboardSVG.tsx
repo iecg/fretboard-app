@@ -503,7 +503,6 @@ export function FretboardSVG({
             cy={inlayY}
             r={inlayR}
             fill={svgDefUrl("inlay-pearl")}
-            filter={svgDefUrl("inlay-shadow")}
           />
         );
       });
@@ -519,14 +518,12 @@ export function FretboardSVG({
               cy={inlayYTopAt(x)}
               r={inlayR}
               fill={svgDefUrl("inlay-pearl")}
-              filter={svgDefUrl("inlay-shadow")}
             />
             <circle
               cx={x}
               cy={inlayYBottomAt(x)}
               r={inlayR}
               fill={svgDefUrl("inlay-pearl")}
-              filter={svgDefUrl("inlay-shadow")}
             />
           </g>
         );

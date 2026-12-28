@@ -106,56 +106,72 @@ export const FretboardBackground = memo(
       );
     }
 
-    const strings = tuning.map((_openString, stringIndex) => {
-      const yLeft = stringYAt(stringIndex, 0);
-      const yRight = stringYAt(stringIndex, neckWidthPx);
-      const isBass = stringIndex >= 3;
-      return (
-        <g key={`string-${stringIndex}`}>
-          <line
-            x1={0}
-            y1={yLeft + 1.8}
-            x2={neckWidthPx}
-            y2={yRight + 1.8}
-            stroke="rgb(0 0 0 / 0.7)"
-            style={{
-              strokeWidth: `calc(var(--string-taper-${stringIndex + 1}) + 1.4px)`,
-            }}
-            strokeLinecap="round"
-            filter={svgDefUrl("string-shadow-blur")}
-          />
-          <line
-            x1={0}
-            y1={yLeft}
-            x2={neckWidthPx}
-            y2={yRight}
-            stroke={
-              isBass
-                ? "var(--string-wire-bass, #c6ccd2)"
-                : "var(--string-wire, #e4e8ee)"
-            }
-            style={{ strokeWidth: `var(--string-taper-${stringIndex + 1})` }}
-            strokeLinecap="round"
-            className={clsx(
-              styles["fretboard-string"],
-              `fretboard-string-${stringIndex + 1}`,
-            )}
-          />
-          {isBass && (
+    const stringShadows = (
+      <g filter={svgDefUrl("string-shadow-blur")}>
+        {tuning.map((_openString, stringIndex) => {
+          const yLeft = stringYAt(stringIndex, 0);
+          const yRight = stringYAt(stringIndex, neckWidthPx);
+          return (
             <line
+              key={`string-shadow-${stringIndex}`}
               x1={0}
-              y1={yLeft}
+              y1={yLeft + 1.8}
               x2={neckWidthPx}
-              y2={yRight}
-              stroke="rgb(60 65 72 / 0.55)"
-              style={{ strokeWidth: `var(--string-taper-${stringIndex + 1})` }}
-              strokeLinecap="butt"
-              strokeDasharray="0.6 1.4"
+              y2={yRight + 1.8}
+              stroke="rgb(0 0 0 / 0.7)"
+              style={{
+                strokeWidth: `calc(var(--string-taper-${stringIndex + 1}) + 1.4px)`,
+              }}
+              strokeLinecap="round"
             />
-          )}
-        </g>
-      );
-    });
+          );
+        })}
+      </g>
+    );
+
+    const strings = (
+      <>
+        {stringShadows}
+        {tuning.map((_openString, stringIndex) => {
+          const yLeft = stringYAt(stringIndex, 0);
+          const yRight = stringYAt(stringIndex, neckWidthPx);
+          const isBass = stringIndex >= 3;
+          return (
+            <g key={`string-${stringIndex}`}>
+              <line
+                x1={0}
+                y1={yLeft}
+                x2={neckWidthPx}
+                y2={yRight}
+                stroke={
+                  isBass
+                    ? "var(--string-wire-bass, #c6ccd2)"
+                    : "var(--string-wire, #e4e8ee)"
+                }
+                style={{ strokeWidth: `var(--string-taper-${stringIndex + 1})` }}
+                strokeLinecap="round"
+                className={clsx(
+                  styles["fretboard-string"],
+                  `fretboard-string-${stringIndex + 1}`,
+                )}
+              />
+              {isBass && (
+                <line
+                  x1={0}
+                  y1={yLeft}
+                  x2={neckWidthPx}
+                  y2={yRight}
+                  stroke="rgb(60 65 72 / 0.55)"
+                  style={{ strokeWidth: `var(--string-taper-${stringIndex + 1})` }}
+                  strokeLinecap="butt"
+                  strokeDasharray="0.6 1.4"
+                />
+              )}
+            </g>
+          );
+        })}
+      </>
+    );
 
     const nutRightX = startFret === 0 ? wireXRel(0) : 0;
     const nutLeftX = nutRightX - NUT_WIDTH;
@@ -212,7 +228,7 @@ export const FretboardBackground = memo(
             </g>
           )}
           {fretWires}
-          {inlays}
+          <g filter={svgDefUrl("inlay-shadow")}>{inlays}</g>
           {strings}
         </g>
         <path
