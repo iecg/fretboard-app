@@ -20,7 +20,16 @@
  * mental model better than push-based for animation.
  */
 
-import { ensureProgressionAudio } from "./bus";
+let getAudioTime: (() => number) | null = null;
+
+/**
+ * Register the active AudioContext clock reader (called by `bus.ts` when the
+ * progression AudioContext is created or torn down). Decoupling this avoids a
+ * static import from the UI timeline into the Tone.js audio runtime chunk.
+ */
+export function registerTimelineClock(reader: (() => number) | null): void {
+  getAudioTime = reader;
+}
 
 interface ActiveStep {
   /** The step index in `progressionStepsAtom` order. */
@@ -109,13 +118,13 @@ export function pauseTimeline(): void {
  */
 export function resumeTimelineAtCurrentTime(): void {
   if (!state.active) return;
-  const audio = ensureProgressionAudio();
-  if (!audio) {
+  const now = getAudioTime?.();
+  if (now === undefined) {
     state = { ...state, paused: false };
     return;
   }
   state = {
-    active: { ...state.active, audioStartTime: audio.ctx.currentTime },
+    active: { ...state.active, audioStartTime: now },
     paused: false,
   };
 }
@@ -154,12 +163,12 @@ export function getTimelinePosition(): TimelinePosition | null {
     const globalFraction = cumulativeStartSec / Math.max(0.001, totalDurationSec);
     return { stepIndex: state.active.stepIndex, globalFraction, localFraction, paused: true, totalDurationSec };
   }
-  const audio = ensureProgressionAudio();
-  if (!audio) {
+  const now = getAudioTime?.();
+  if (now === undefined) {
     const globalFraction = cumulativeStartSec / Math.max(0.001, totalDurationSec);
     return { stepIndex: state.active.stepIndex, globalFraction, localFraction: 0, paused: false, totalDurationSec };
   }
-  const elapsed = audio.ctx.currentTime - state.active.audioStartTime;
+  const elapsed = now - state.active.audioStartTime;
   const localFraction = elapsed / Math.max(0.001, durationSec);
   const cumulativeElapsed = cumulativeStartSec + elapsed;
   const globalFraction = cumulativeElapsed / Math.max(0.001, totalDurationSec);
@@ -174,10 +183,10 @@ export function getTimelinePosition(): TimelinePosition | null {
  */
 export function isCurrentStepFinished(): boolean {
   if (!state.active || state.paused) return false;
-  const audio = ensureProgressionAudio();
-  if (!audio) return false;
+  const now = getAudioTime?.();
+  if (now === undefined) return false;
   return (
-    audio.ctx.currentTime
+    now
       >= state.active.audioStartTime + state.active.durationSec * scale
   );
 }
@@ -188,11 +197,11 @@ export function isCurrentStepFinished(): boolean {
  */
 export function getTimeUntilCurrentStepEndMs(): number | null {
   if (!state.active || state.paused) return null;
-  const audio = ensureProgressionAudio();
-  if (!audio) return null;
+  const now = getAudioTime?.();
+  if (now === undefined) return null;
   return Math.max(
     0,
-    (state.active.audioStartTime + state.active.durationSec * scale - audio.ctx.currentTime) * 1000,
+    (state.active.audioStartTime + state.active.durationSec * scale - now) * 1000,
   );
 }
 
@@ -200,5 +209,6 @@ export function getTimeUntilCurrentStepEndMs(): number | null {
 export function _resetTimelineForTests(): void {
   state = { active: null, paused: false };
   scale = 1;
+  getAudioTime = null;
 }
 

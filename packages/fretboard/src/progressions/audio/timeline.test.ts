@@ -5,6 +5,7 @@ import {
   getTimelinePosition,
   isCurrentStepFinished,
   pauseTimeline,
+  registerTimelineClock,
   resumeTimelineAtCurrentTime,
   setActiveStep,
   setTimelineScale,
@@ -17,6 +18,7 @@ beforeEach(() => {
   _resetTimelineForTests();
   _resetProgressionAudioForTests();
   mockNow = 0;
+  registerTimelineClock(() => mockNow);
 
   const audioContext = {
     get currentTime() {
