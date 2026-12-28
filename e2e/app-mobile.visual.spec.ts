@@ -39,13 +39,13 @@ test.describe("App Mobile Visual", () => {
   });
 
   test("app-mobile-landscape-667x375", async ({ page }) => {
-    // Mobile-tier landscape triggers the CSS-only portrait-lock rotate overlay
-    // (MobileShell `.rotateOverlay`, shown via max-width:767px + landscape).
-    // The overlay covers the screen; this snapshot locks in that real scenario.
+    // Phone landscape renders the playable compact MobileShell layout
+    // (single-row header + transport, full-width fretboard stage).
     await prepareVisualPage(page, { width: 667, height: 375 });
 
     await expect(page.getByTestId("mobile-shell")).toBeVisible();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByTestId("mobile-stage")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
 
     await expectFullPageVisual(page, "app-mobile-landscape-667x375");
   });
