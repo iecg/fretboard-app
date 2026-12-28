@@ -17,7 +17,7 @@
   --track-bg-readout: #050a13;
   --track-border: var(--faceplate-border);
   --track-text-dim: rgb(193 218 235 / 0.55);
-  --track-text-muted: rgb(193 218 235 / 0.32);
+  --track-text-muted: rgb(193 218 235 / 0.62);
 
   display: flex;
   align-items: center;

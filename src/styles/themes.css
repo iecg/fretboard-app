@@ -13,7 +13,7 @@
   --surface-raised: #e3ddd8;  /* PANEL-SOFT — secondary surface (reference palette) */
   --surface-highlight: #cdc9c0; /* borders, dividers — darker than PANEL-SOFT (reference palette) */
   --text-main: #2a251d;         /* INK — dark warm brown (reference palette) */
-  --text-muted: #857c6c;        /* MUTE — warm gray (reference palette) */
+  --text-muted: #635b4d;        /* MUTE — darkened for WCAG AA >= 4.5:1 */
   --text-on-accent: #ffffff;
 
   /* App Shell — Modern Light (reference palette warm parchment) */
@@ -250,7 +250,7 @@
    ========================================================================== */
 [data-theme="modern-dark"] {
   /* VersionBadge text tokens — dark mode muted blue-gray */
-  --text-version: rgb(196 209 223 / 0.46);
+  --text-version: rgb(196 209 223 / 0.62);
   --text-version-link: rgb(210 225 238 / 0.74);
 
   /* Scale-only fill: warm brown that reads distinctly against dark rosewood.

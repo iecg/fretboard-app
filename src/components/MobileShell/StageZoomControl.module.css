@@ -20,6 +20,7 @@
 :global([data-mobile-panel="overlay"]) .zoomControl,
 :global([data-mobile-panel="song"]) .zoomControl {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 /* stylelint-enable selector-pseudo-class-no-unknown */

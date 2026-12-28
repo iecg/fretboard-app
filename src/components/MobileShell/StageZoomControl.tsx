@@ -29,21 +29,21 @@ export function StageZoomControl() {
     <div className={styles.zoomControl} data-testid="stage-zoom">
       <TransportButton
         size="touch"
-        onClick={() => step(ZOOM_STEP)}
-        disabled={fretZoom >= FRET_ZOOM_MAX}
-        aria-label={t("mobileDock.zoomIn")}
-        data-testid="stage-zoom-in"
-      >
-        <ZoomIn size={18} strokeWidth={2.2} aria-hidden="true" />
-      </TransportButton>
-      <TransportButton
-        size="touch"
         onClick={() => step(-ZOOM_STEP)}
         disabled={fretZoom <= FRET_ZOOM_OUT_MIN}
         aria-label={t("mobileDock.zoomOut")}
         data-testid="stage-zoom-out"
       >
         <ZoomOut size={18} strokeWidth={2.2} aria-hidden="true" />
+      </TransportButton>
+      <TransportButton
+        size="touch"
+        onClick={() => step(ZOOM_STEP)}
+        disabled={fretZoom >= FRET_ZOOM_MAX}
+        aria-label={t("mobileDock.zoomIn")}
+        data-testid="stage-zoom-in"
+      >
+        <ZoomIn size={18} strokeWidth={2.2} aria-hidden="true" />
       </TransportButton>
     </div>
   );
