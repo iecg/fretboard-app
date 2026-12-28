@@ -33,7 +33,7 @@
 
 /* Anchored just below the progression track: header + transport + track.
    Keep in sync with SHELL_HEADER_PX + SHELL_TRANSPORT_PX + SHELL_TRACK_PX in
-   src/layout/responsive.ts (JS can't read a CSS var). */
+   packages/fretboard/src/layout/responsive.ts (JS can't read a CSS var). */
 .panelTall {
   top: calc(var(--mobile-song-panel-top, 176px) + env(safe-area-inset-top, 0px));
 }

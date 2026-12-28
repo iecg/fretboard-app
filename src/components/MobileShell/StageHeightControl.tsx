@@ -6,6 +6,7 @@ import {
 } from "@fretflow/core";
 import { stringRowPxOverrideAtom } from "@fretflow/fretboard/store/layoutAtoms";
 import { useTranslation } from "../../hooks/useTranslation";
+import useLayoutMode from "../../hooks/useLayoutMode";
 import { TransportButton } from "../TransportBar/TransportButton";
 import styles from "./StageHeightControl.module.css";
 
@@ -13,13 +14,15 @@ const HEIGHT_STEP = 4;
 
 export function StageHeightControl() {
   const { t } = useTranslation();
+  const { stringRowPx } = useLayoutMode();
   const [override, setOverride] = useAtom(stringRowPxOverrideAtom);
+  const currentRowPx = override || stringRowPx;
 
   const step = (delta: number) =>
     setOverride(
       Math.min(
         STRING_ROW_PX_OVERRIDE_MAX,
-        Math.max(STRING_ROW_PX_OVERRIDE_MIN, (override || 36) + delta),
+        Math.max(STRING_ROW_PX_OVERRIDE_MIN, currentRowPx + delta),
       ),
     );
 
@@ -28,7 +31,7 @@ export function StageHeightControl() {
       <TransportButton
         size="touch"
         onClick={() => step(HEIGHT_STEP)}
-        disabled={(override || 36) >= STRING_ROW_PX_OVERRIDE_MAX}
+        disabled={currentRowPx >= STRING_ROW_PX_OVERRIDE_MAX}
         aria-label={t("mobileDock.heightUp")}
         data-testid="stage-height-up"
       >
@@ -37,7 +40,7 @@ export function StageHeightControl() {
       <TransportButton
         size="touch"
         onClick={() => step(-HEIGHT_STEP)}
-        disabled={(override || 36) <= STRING_ROW_PX_OVERRIDE_MIN}
+        disabled={currentRowPx <= STRING_ROW_PX_OVERRIDE_MIN}
         aria-label={t("mobileDock.heightDown")}
         data-testid="stage-height-down"
       >

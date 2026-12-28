@@ -609,7 +609,7 @@
 
 :global([data-layout-tier="mobile"]) .root-quality-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.35rem;
 }
 
@@ -626,6 +626,7 @@
 }
 
 :global([data-layout-tier="mobile"]) .lock-toggle {
+  justify-content: center;
   width: var(--control-height);
   padding: 0;
   flex-shrink: 0;
