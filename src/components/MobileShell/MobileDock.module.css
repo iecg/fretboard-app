@@ -58,3 +58,27 @@
   outline: 2px solid var(--faceplate-accent);
   outline-offset: -2px;
 }
+
+.playSlot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
+
+.spinIcon {
+  animation: dock-transport-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinIcon {
+    animation: none;
+  }
+}
+
+@keyframes dock-transport-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -39,15 +39,30 @@
 }
 
 .panelHeader {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: 12px var(--space-3) var(--space-1);
   /* Visible separation from the scrolling body — content scrolling under the
      header reads as cut off without it. */
   border-bottom: 1px solid var(--panel-header-border);
+  touch-action: none;
+  cursor: grab;
+}
+
+.dragHandle {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--chrome-border);
+  pointer-events: none;
 }
 
 /* Same visual language as the Inspector tab pills. */
