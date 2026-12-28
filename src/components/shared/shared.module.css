@@ -360,7 +360,8 @@
   height: auto;
   min-height: var(--control-height);
 }
-:global([data-placement="sheet"]) .toggle-btn {
+:global([data-placement="sheet"]) .toggle-btn,
+:global([data-presentation="sheet"]) .toggle-btn {
   min-height: var(--size-touch-target);
   /* Short text toggles (e.g. the editor's Beat | Bar unit pair) render ~37px
      wide; widen them so each option is a full square touch target. Wider /
@@ -595,6 +596,11 @@
 /* stylelint-enable selector-pseudo-class-no-unknown */
 
 :global([data-layout-tier="mobile"]) .icon-button--sm {
+  width: var(--size-touch-target);   /* 2.75rem = 44px */
+  height: var(--size-touch-target);
+}
+
+:global([data-presentation="sheet"]) .icon-button--sm {
   width: var(--size-touch-target);   /* 2.75rem = 44px */
   height: var(--size-touch-target);
 }

@@ -47,13 +47,13 @@ const STRING_ROW_PX_SHELL_MAX = 64;
 const SHELL_HEADER_PX = 64;
 /** ShellTransport strip under the header (44px play button + padding). */
 const SHELL_TRANSPORT_PX = 56;
-/** Progression chip strip. */
-const SHELL_TRACK_PX = 56;
+/** Progression chip strip (accounts for 44px touch chips on mobile). */
+const SHELL_TRACK_PX = 70;
 /** MobileDock tab bar: 44px toggle row + borders. Keep in sync with
  *  --token-mobile-dock-height in src/styles/tokens.css. */
 const SHELL_DOCK_PX = 48;
-/** Fret-number band + stage breathing paddings. */
-const STAGE_CHROME_PX = 46;
+/** Fret-number band + stage breathing paddings + 44px stageControls row & 8px gap. */
+const STAGE_CHROME_PX = 98;
 const SHELL_STRING_COUNT = 6;
 
 function clampShellRow(raw: number): number {

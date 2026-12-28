@@ -45,3 +45,9 @@
   color: var(--text-on-accent);
 }
 
+/* stylelint-disable selector-pseudo-class-no-unknown */
+:global([data-presentation="sheet"]) .mobile-tab-bar .mobile-tab {
+  min-height: var(--size-touch-target, 44px);
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
+

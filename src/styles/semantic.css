@@ -264,7 +264,7 @@
 /* The AppHeader renders taller at tablet widths (98px vs 72px measured), so
    the tall Song panel anchors lower there. */
 [data-layout-variant="tablet-split"] {
-  --mobile-song-panel-top: 212px;
+  --mobile-song-panel-top: 226px;
 }
 
 [data-theme="modern-light"] {

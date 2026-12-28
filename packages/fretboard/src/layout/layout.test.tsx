@@ -84,7 +84,7 @@ describe("responsive layout helper", () => {
   it.each([
     // phones (portrait) — sheet-shell rows derive from viewport height (fill
     // the band between header/track and the dock, clamped 34–64)
-    [375, 667, "mobile", "mobile", 64],
+    [375, 667, "mobile", "mobile", 55],
     [390, 844, "mobile", "mobile", 64],
     // phone landscape (portrait-lock overlay covers this; floor clamp applies)
     [667, 375, "mobile", "mobile", 34],

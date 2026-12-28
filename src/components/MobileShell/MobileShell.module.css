@@ -20,26 +20,63 @@
 }
 
 .stage {
-  /* Positioning context for the floating StageZoomControl. */
-  position: relative;
   flex: 1;
   min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  /* Center the board in the visible band; the panel-aware padding below keeps
-     "visible" accurate while the Overlay panel is open. */
-  justify-content: center;
   overflow: hidden;
   /* Match .app-container's mobile horizontal padding (src/styles/App.css) so
      the fretboard measures the same available width it had under
      MainLayoutWrapper and its right edge stays inside the viewport. */
   padding-inline: 0.65rem;
-  /* Intentional breathing room: the height-derived board caps at 64px rows,
-     so the leftover space frames it instead of reading as a dead band. The
-     board stays a fixed size — opening either dock panel slides it up OVER
-     this static stage rather than reflowing it. */
-  padding-block: clamp(12px, 4dvh, 48px);
+  /* Keep bottom breathing room tight so the controls row sits cleanly above
+     the dock; the board stays centered inside .stageBoard above it. Opening
+     either dock panel slides it up OVER this static stage rather than
+     reflowing it (contract P1b). */
+  padding-block: clamp(8px, 2dvh, 24px) 12px;
+  gap: 8px;
+}
+
+.stageBoard {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Single bottom-right horizontal row for height + zoom controls (contract Z2).
+   Sitting in normal flex flow keeps controls clear of the fretboard and fret
+   numbers even on compact 360x640 viewports. */
+.stageControls {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  z-index: var(--z-note, 10);
+  transition: opacity 0.2s ease;
+}
+
+/* An open panel slides over the stage's bottom area — fade the controls out
+   rather than leaving them half-buried behind the drawer, while keeping their
+   layout box so the board above stays static. */
+/* stylelint-disable selector-pseudo-class-no-unknown */
+:global([data-mobile-panel="overlay"]) .stageControls,
+:global([data-mobile-panel="song"]) .stageControls {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
+
+@media (prefers-reduced-motion: reduce) {
+  .stageControls {
+    transition: none;
+  }
 }
 
 /* Portrait-lock overlay — owned by the mobile shell (the only shell that

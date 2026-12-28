@@ -271,6 +271,12 @@
   min-height: 1.95rem;
 }
 
+/* stylelint-disable selector-pseudo-class-no-unknown */
+:global([data-testid="mobile-shell"]) .blocks {
+  min-height: var(--size-touch-target, 44px);
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
+
 .blockSpacer {
   --duration-bars: 0;
   position: absolute;
