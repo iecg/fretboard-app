@@ -43,12 +43,28 @@ body {
   font-family: var(--font-sans);
   line-height: 1.5;
   font-weight: 400;
-  /* Paint app gradient on body to fill viewport while app-container stays transparent. */
+  background-color: var(--bg-color);
+}
+
+/* Paint the fixed viewport gradient on a dedicated pseudo-element instead of
+   background-attachment: fixed, which disables GPU-composited scrolling and
+   triggers full-viewport repaints on mobile Safari / Chrome. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     var(--bg-app-accent-glow),
     linear-gradient(180deg, var(--bg-app-gradient-start), var(--bg-app-gradient-end));
-  background-attachment: fixed;
   background-color: var(--bg-color);
+}
+
+/* Skip stacked header BrandMark SVG feDropShadow passes on mobile / tablet-split. */
+[data-layout-tier="mobile"] .brand-mark path,
+[data-layout-variant="tablet-split"] .brand-mark path {
+  filter: none;
 }
 
 #root {

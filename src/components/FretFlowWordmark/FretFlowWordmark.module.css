@@ -17,3 +17,10 @@
 :global([data-layout-tier="tablet"]) .fretflow-wordmark {
   height: clamp(1.05rem, 1.9vw, 1.4rem);
 }
+
+/* stylelint-disable selector-pseudo-class-no-unknown */
+:global([data-layout-tier="mobile"]) .fretflow-wordmark path,
+:global([data-layout-variant="tablet-split"]) .fretflow-wordmark path {
+  filter: none;
+}
+/* stylelint-enable selector-pseudo-class-no-unknown */
