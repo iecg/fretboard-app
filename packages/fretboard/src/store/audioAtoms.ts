@@ -16,6 +16,41 @@ export const audioOutputWedgedAtom = atom<boolean>(false);
 /** Session-scoped dismissal for the mobile silent/blocked audio hint banner. */
 export const audioWarningDismissedAtom = atom<boolean>(false);
 
+export interface TempoRampConfig {
+  enabled: boolean;
+  stepBpm: number;
+  everyLoops: number;
+  maxBpm: number;
+}
+
+export const DEFAULT_TEMPO_RAMP: TempoRampConfig = {
+  enabled: false,
+  stepBpm: 5,
+  everyLoops: 2,
+  maxBpm: 180,
+};
+
+/** Play a 1-bar metronome count-in before progression playback starts. */
+export const countInEnabledAtom = atom<boolean>(false);
+
+/** Speed-trainer configuration: optionally ramp tempo up every N completed loops. */
+export const tempoRampAtom = atom<TempoRampConfig>(DEFAULT_TEMPO_RAMP);
+
+/**
+ * Returns the next ramped tempo BPM after `completedLoops`, or `null` when no
+ * ramp increment should occur.
+ */
+export function computeNextRampTempo(
+  currentBpm: number,
+  completedLoops: number,
+  config: TempoRampConfig,
+): number | null {
+  if (!config.enabled || config.everyLoops <= 0 || config.stepBpm <= 0) return null;
+  if (completedLoops <= 0 || completedLoops % config.everyLoops !== 0) return null;
+  const next = Math.min(config.maxBpm, currentBpm + config.stepBpm);
+  return next > currentBpm ? next : null;
+}
+
 export const enharmonicDisplayAtom = atom<"auto" | "on" | "off">("auto");
 
 export const isMutedAtom = atomWithStorage(

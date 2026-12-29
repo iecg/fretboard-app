@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 import { makeAtomStore, renderWithStore } from "../test-utils/renderWithAtoms";
-import { isMutedAtom } from "../store/audioAtoms";
+import { countInEnabledAtom, isMutedAtom } from "../store/audioAtoms";
 import { chordRootAtom } from "../store/chordOverlayAtoms";
 import {
   beatsPerBarAtom,
@@ -979,6 +979,33 @@ describe("useProgressionAudioPlayback (tone-native orchestrator)", () => {
     expect(spy).not.toHaveBeenCalled();
 
     spy.mockRestore();
+  });
+
+  it("schedules 1-bar count-in clicks and shifts part start time when countInEnabledAtom is true", async () => {
+    const store = makeAtomStore([
+      [rootNoteAtom, "C"],
+      [scaleNameAtom, "major"],
+      [progressionStepsAtom, threeBars],
+      [progressionTempoBpmAtom, 60],
+      [beatsPerBarAtom, 4],
+      [progressionLoopEnabledAtom, true],
+      [countInEnabledAtom, true],
+    ]);
+
+    renderWithStore(<Harness />, store);
+    toneMocks.transport.scheduleOnce.mockClear();
+
+    act(() => {
+      store.set(setProgressionPlayingAtom, true);
+    });
+
+    await vi.waitFor(() => {
+      expect(toneMocks.parts.length).toBeGreaterThan(0);
+    });
+
+    // At 60 BPM in 4/4, count-in is 4 clicks at 0.05, 1.05, 2.05, 3.05
+    expect(toneMocks.transport.scheduleOnce).toHaveBeenCalledTimes(4);
+    expect(toneMocks.parts[0].startedTime).toBeCloseTo(4.05, 3);
   });
 
 });
