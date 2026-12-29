@@ -33,6 +33,7 @@ import { ProgressionStepList } from "./ProgressionStepList";
 import { ChordTonesReadout } from "./ChordTonesReadout";
 import { ChordSuggestions } from "./ChordSuggestions";
 import { PracticeTempoRow } from "./PracticeTempoRow";
+import { SavedProgressionsPanel } from "./SavedProgressionsPanel";
 import { TEMPO_STEPPER_ID } from "./progressionFocusIds";
 import shared from "../shared/shared.module.css";
 import { CUSTOM_PRESET_ID } from "@fretflow/fretboard/store/progressionAtoms";
@@ -266,6 +267,7 @@ export function SongControls() {
                 />
               </Prop>
             </PropGrid>
+            <SavedProgressionsPanel disabled={editsLocked} />
           </InspectorCard>
         </div>
         <div className={styles.groupColumn}>
