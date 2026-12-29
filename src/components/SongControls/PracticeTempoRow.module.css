@@ -1,0 +1,47 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  margin-top: var(--space-2, 0.5rem);
+}
+
+.chip {
+  appearance: none;
+  background: var(--surface-control);
+  border: 1px solid var(--surface-control-border);
+  border-radius: var(--radius-sm, 0.25rem);
+  color: var(--text-muted);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 500;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.chip:hover {
+  color: var(--text-main);
+  background: var(--surface-control-hover-bg);
+}
+
+.chip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.chipActive {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.summary {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}
