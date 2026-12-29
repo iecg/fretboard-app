@@ -2,42 +2,53 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2, 0.5rem);
-  margin-top: var(--space-2, 0.5rem);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .chip {
+  composes: surface--control from "../shared/shared.module.css";
   appearance: none;
-  background: var(--surface-control);
-  border: 1px solid var(--surface-control-border);
-  border-radius: var(--radius-sm, 0.25rem);
-  color: var(--text-muted);
-  font-size: var(--text-xs, 0.75rem);
-  font-weight: 500;
-  padding: 0.2rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 0.7rem;
+  color: var(--dc-fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
   cursor: pointer;
-  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 
-.chip:hover {
-  color: var(--text-main);
-  background: var(--surface-control-hover-bg);
+.chip:hover:not(.chipActive) {
+  color: var(--dc-fg-strong);
 }
 
 .chip:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-ring-glow);
 }
 
-.chipActive {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
+/* Compound selector beats composed .surface--control regardless of bundle order. */
+.chip.chipActive {
+  background-color: var(--dc-bg-active);
+  border-color: var(--dc-border-active);
+  color: var(--dc-fg-strong);
 }
 
 .summary {
-  font-size: var(--text-xs, 0.75rem);
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--dc-fg-muted);
   white-space: nowrap;
+}
+
+:global([data-placement="sheet"]) .chip {
+  min-height: var(--size-touch-target);
 }
 
 @media (prefers-reduced-motion: reduce) {

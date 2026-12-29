@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import clsx from "clsx";
 import { BookmarkPlus, Check, Pencil, Trash2, X } from "lucide-react";
 import {
   deleteSavedProgressionAtom,
@@ -9,6 +10,7 @@ import {
   savedProgressionsAtom,
   savedProgressionsErrorAtom,
 } from "@fretflow/fretboard/store/savedProgressionsAtoms";
+import { useTranslation } from "../../hooks/useTranslation";
 import styles from "./SavedProgressionsPanel.module.css";
 
 interface SavedProgressionsPanelProps {
@@ -20,6 +22,7 @@ interface SavedProgressionsPanelProps {
  * lets players save, load, rename, and delete custom progressions in localStorage.
  */
 export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPanelProps) {
+  const { t } = useTranslation();
   const saved = useAtomValue(savedProgressionsAtom);
   const error = useAtomValue(savedProgressionsErrorAtom);
   const saveCurrent = useSetAtom(saveCurrentProgressionAtom);
@@ -60,16 +63,16 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
             onClick={() => setIsSaving(true)}
             data-testid="save-progression-open"
           >
-            <BookmarkPlus size={13} aria-hidden="true" />
-            <span>Save current</span>
+            <BookmarkPlus size={14} aria-hidden="true" />
+            <span>{t("savedProgressions.saveCurrent")}</span>
           </button>
         ) : (
           <form className={styles.inlineForm} onSubmit={handleSaveSubmit}>
             <input
               type="text"
               className={styles.input}
-              placeholder="Progression name"
-              aria-label="Progression name"
+              placeholder={t("savedProgressions.namePlaceholder")}
+              aria-label={t("savedProgressions.nameLabel")}
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               data-testid="save-progression-input"
@@ -78,22 +81,22 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
             <button
               type="submit"
               className={styles.iconBtn}
-              aria-label="Confirm save progression"
+              aria-label={t("savedProgressions.confirmSave")}
               disabled={!draftName.trim()}
               data-testid="save-progression-confirm"
             >
-              <Check size={13} aria-hidden="true" />
+              <Check size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
               className={styles.iconBtn}
-              aria-label="Cancel save progression"
+              aria-label={t("savedProgressions.cancelSave")}
               onClick={() => {
                 setIsSaving(false);
                 setDraftName("");
               }}
             >
-              <X size={13} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </button>
           </form>
         )}
@@ -106,7 +109,7 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
       )}
 
       {saved.length > 0 && (
-        <ul className={styles.list} aria-label="Saved progressions">
+        <ul className={styles.list} aria-label={t("savedProgressions.listLabel")}>
           {saved.map((item) => (
             <li key={item.id} className={styles.item} data-testid={`saved-item-${item.id}`}>
               {editingId === item.id ? (
@@ -114,7 +117,7 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
                   <input
                     type="text"
                     className={styles.input}
-                    aria-label="Rename progression"
+                    aria-label={t("savedProgressions.renameLabel")}
                     value={editingName}
                     onChange={(e) => setEditingName(e.target.value)}
                     data-testid="rename-progression-input"
@@ -123,21 +126,21 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
                   <button
                     type="submit"
                     className={styles.iconBtn}
-                    aria-label="Confirm rename"
+                    aria-label={t("savedProgressions.confirmRename")}
                     disabled={!editingName.trim()}
                   >
-                    <Check size={13} aria-hidden="true" />
+                    <Check size={14} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     className={styles.iconBtn}
-                    aria-label="Cancel rename"
+                    aria-label={t("savedProgressions.cancelRename")}
                     onClick={() => {
                       setEditingId(null);
                       setEditingName("");
                     }}
                   >
-                    <X size={13} aria-hidden="true" />
+                    <X size={14} aria-hidden="true" />
                   </button>
                 </form>
               ) : (
@@ -147,7 +150,7 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
                     className={styles.loadBtn}
                     disabled={disabled}
                     onClick={() => loadSaved(item.id)}
-                    title={`Load ${item.name} (${item.rootNote} · ${item.bpm} BPM)`}
+                    title={`${t("savedProgressions.loadItemPrefix")} ${item.name} (${item.rootNote} · ${item.bpm} BPM)`}
                   >
                     <span className={styles.itemName}>{item.name}</span>
                     <span className={styles.itemMeta}>
@@ -158,22 +161,22 @@ export function SavedProgressionsPanel({ disabled = false }: SavedProgressionsPa
                     type="button"
                     className={styles.iconBtn}
                     disabled={disabled}
-                    aria-label={`Rename ${item.name}`}
+                    aria-label={`${t("savedProgressions.renameItemPrefix")} ${item.name}`}
                     onClick={() => {
                       setEditingId(item.id);
                       setEditingName(item.name);
                     }}
                   >
-                    <Pencil size={12} aria-hidden="true" />
+                    <Pencil size={13} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    className={styles.iconBtn}
+                    className={clsx(styles.iconBtn, styles.iconBtnDanger)}
                     disabled={disabled}
-                    aria-label={`Delete ${item.name}`}
+                    aria-label={`${t("savedProgressions.deleteItemPrefix")} ${item.name}`}
                     onClick={() => deleteSaved(item.id)}
                   >
-                    <Trash2 size={12} aria-hidden="true" />
+                    <Trash2 size={13} aria-hidden="true" />
                   </button>
                 </>
               )}

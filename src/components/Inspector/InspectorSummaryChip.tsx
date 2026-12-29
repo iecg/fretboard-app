@@ -19,14 +19,6 @@ import styles from "./InspectorSummaryChip.module.css";
 
 const EMPTY = "—";
 
-const PATTERN_LABELS: Record<FingeringPattern, string> = {
-  none: "None",
-  caged: "CAGED",
-  "3nps": "3NPS",
-  "one-string": "1-String",
-  "two-strings": "2-Strings",
-};
-
 interface InspectorSummaryChipProps {
   activeTab: InspectorTabId;
   onSelectTab: (tab: InspectorTabId) => void;
@@ -44,10 +36,18 @@ export function InspectorSummaryChip({
   const chordShortLabel = useAtomValue(chordShortLabelAtom);
   const chordDegree = useAtomValue(activeChordCachedDegreeAtom);
 
+  const patternLabels: Record<FingeringPattern, string> = {
+    none: t("summaryChip.patternNone"),
+    caged: t("summaryChip.patternCaged"),
+    "3nps": t("summaryChip.pattern3nps"),
+    "one-string": t("summaryChip.patternOneString"),
+    "two-strings": t("summaryChip.patternTwoStrings"),
+  };
+
   const patternValue =
     pattern === "caged"
-      ? `${PATTERN_LABELS.caged} ${CAGED_SHAPES.filter((s) => cagedShapes.has(s)).join("") || EMPTY}`
-      : PATTERN_LABELS[pattern];
+      ? `${patternLabels.caged} ${CAGED_SHAPES.filter((s) => cagedShapes.has(s)).join("") || EMPTY}`
+      : patternLabels[pattern];
 
   const lensLabels: Record<PracticeLens, string> = {
     root: t("inspector.lensRoot"),
@@ -97,7 +97,7 @@ export function InspectorSummaryChip({
     <div
       className={styles.chip}
       role="group"
-      aria-label="Active state summary"
+      aria-label={t("summaryChip.label")}
       data-testid="inspector-summary-chip"
     >
       {segments.map((seg, index) => (
@@ -118,6 +118,9 @@ export function InspectorSummaryChip({
             aria-label={`${seg.label}: ${seg.value}`}
             title={`${seg.label}: ${seg.value}`}
           >
+            <span className={styles.label} aria-hidden="true">
+              {seg.label}
+            </span>
             <span className={styles.value}>{seg.value}</span>
           </button>
         </span>

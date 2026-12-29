@@ -1,6 +1,7 @@
 import { useAtom } from "jotai";
 import { countInEnabledAtom, tempoRampAtom } from "@fretflow/fretboard/store/audioAtoms";
 import clsx from "clsx";
+import { useTranslation } from "../../hooks/useTranslation";
 import styles from "./PracticeTempoRow.module.css";
 
 /**
@@ -9,20 +10,21 @@ import styles from "./PracticeTempoRow.module.css";
  * - Tempo ramp speed-trainer toggle (+step BPM every N loops up to maxBpm)
  */
 export function PracticeTempoRow() {
+  const { t } = useTranslation();
   const [countInEnabled, setCountInEnabled] = useAtom(countInEnabledAtom);
   const [tempoRamp, setTempoRamp] = useAtom(tempoRampAtom);
 
   return (
-    <div className={styles.row} role="group" aria-label="Practice tempo options">
+    <div className={styles.row} role="group" aria-label={t("practiceTempo.groupLabel")}>
       <button
         type="button"
         data-testid="count-in-toggle"
         aria-pressed={countInEnabled}
         className={clsx(styles.chip, countInEnabled && styles.chipActive)}
         onClick={() => setCountInEnabled((v) => !v)}
-        title="Play a 1-bar metronome count-in before bar 1"
+        title={t("practiceTempo.countInTitle")}
       >
-        Count-in
+        {t("practiceTempo.countIn")}
       </button>
       <button
         type="button"
@@ -32,13 +34,13 @@ export function PracticeTempoRow() {
         onClick={() =>
           setTempoRamp((prev) => ({ ...prev, enabled: !prev.enabled }))
         }
-        title="Automatically increase tempo after every N loops"
+        title={t("practiceTempo.rampTitle")}
       >
-        Ramp
+        {t("practiceTempo.ramp")}
       </button>
       {tempoRamp.enabled && (
         <span className={styles.summary} data-testid="tempo-ramp-summary">
-          +{tempoRamp.stepBpm} / {tempoRamp.everyLoops} loops · max {tempoRamp.maxBpm}
+          +{tempoRamp.stepBpm} / {tempoRamp.everyLoops} {t("practiceTempo.loopsWord")} · {t("practiceTempo.maxWord")} {tempoRamp.maxBpm}
         </span>
       )}
     </div>

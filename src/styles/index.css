@@ -36,6 +36,15 @@
   scrollbar-gutter: stable;
 }
 
+/* Radix Select and DropdownMenu use react-remove-scroll-bar, which injects
+   margin-right based on `innerWidth - clientWidth`. Because scrollbar-gutter:
+   stable already reserves that gutter on desktop, cancel the duplicate offset
+   so opening a dropdown never shifts the layout horizontally. */
+:root:not(:has([data-testid="mobile-shell"])) body[data-scroll-locked] {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
 body {
   margin: 0;
   min-width: 320px;
