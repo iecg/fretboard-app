@@ -356,6 +356,7 @@ export const es: Dictionary = {
   },
   mobileShell: {
     stageLabel: "Escenario del diapasón",
+    audioWarning: "¿Sin sonido? Revisa el modo silencio o la salida Bluetooth.",
   },
   mobileDock: {
     label: "Reproducción y controles",

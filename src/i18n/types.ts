@@ -325,6 +325,7 @@ export interface Dictionary {
   };
   mobileShell: {
     stageLabel: string;
+    audioWarning: string;
   };
   mobileDock: {
     label: string;

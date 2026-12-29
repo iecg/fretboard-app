@@ -13,6 +13,9 @@ export const audioErrorAtom = atom<string | null>(null);
  */
 export const audioOutputWedgedAtom = atom<boolean>(false);
 
+/** Session-scoped dismissal for the mobile silent/blocked audio hint banner. */
+export const audioWarningDismissedAtom = atom<boolean>(false);
+
 export const enharmonicDisplayAtom = atom<"auto" | "on" | "off">("auto");
 
 export const isMutedAtom = atomWithStorage(
