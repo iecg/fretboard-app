@@ -18,11 +18,18 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-# Extract Playwright version from package.json
-PW_VERSION="$(node -p "require('./package.json').devDependencies['@playwright/test']" | sed 's/[\^~]//')"
+# Extract the installed Playwright version (lockfile-resolved, not the range)
+PW_VERSION="$(node -p "require('@playwright/test/package.json').version")"
 
 if [ -z "$PW_VERSION" ] || [ "$PW_VERSION" = "undefined" ]; then
-  echo "Error: Could not determine @playwright/test version from package.json."
+  echo "Error: Could not determine installed @playwright/test version."
+  exit 1
+fi
+
+PNPM_VERSION="$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '')")"
+
+if [ -z "$PNPM_VERSION" ] || [ "$PNPM_VERSION" = "undefined" ]; then
+  echo "Error: Could not determine pnpm version from package.json packageManager field."
   exit 1
 fi
 
@@ -39,10 +46,11 @@ echo "Updating Linux visual baselines using Playwright v$PW_VERSION..."
 docker run --rm \
   --ipc=host \
   --user root \
+  -e PNPM_VERSION="$PNPM_VERSION" \
   -v "$(pwd):/work" \
   -v /work/node_modules \
   -w /work \
   "mcr.microsoft.com/playwright:v$PW_VERSION-jammy" \
-  bash -lc 'corepack enable && pnpm install --frozen-lockfile && pnpm run build && pnpm exec playwright test --config=playwright.config.visual.ts "$@" --update-snapshots' -- "$@"
+  bash -lc 'npm install -g "pnpm@$PNPM_VERSION" && pnpm install --frozen-lockfile && pnpm run build && pnpm exec playwright test --config=playwright.config.visual.ts "$@" --update-snapshots' -- "$@"
 
 echo "Linux snapshots updated successfully."

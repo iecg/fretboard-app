@@ -40,13 +40,29 @@ function shellHiddenState(page: Page) {
             dataAriaHidden: el.getAttribute("data-aria-hidden"),
           }
         : null;
+    // The shell hosts live regions (role=status/aria-live), so the aria-hidden
+    // package descends into it and hides individual content branches rather
+    // than the shell or #root. When the stage itself hosts a live region (the
+    // fret-range indicator), the <main> and that live region's ancestor chain
+    // stay exposed while the stage's board/controls siblings are hidden. Treat
+    // the stage as effectively hidden when it has an aria-hidden ancestor or
+    // every piece of non-live content inside it is aria-hidden.
+    const liveSelector = '[aria-live], [role="status"], [role="alert"]';
+    const onLiveRegionChain = (el: Element) =>
+      el.matches(liveSelector) ||
+      el.closest(liveSelector) !== null ||
+      el.querySelector(liveSelector) !== null;
+    const stageContent = stage
+      ? [...stage.querySelectorAll("*")].filter((el) => !onLiveRegionChain(el))
+      : [];
+    const stageEffectivelyHidden = stage
+      ? !!stage.closest('[aria-hidden="true"]') ||
+        (stageContent.length > 0 &&
+          stageContent.every((el) => !!el.closest('[aria-hidden="true"]')))
+      : false;
     return {
       shellAriaHidden: shell?.getAttribute("aria-hidden") ?? null,
-      // The shell hosts an aria-live region (rotate overlay), so the
-      // aria-hidden package descends into it and hides individual children
-      // (stage/header/track) rather than the shell or #root — "effectively
-      // hidden" checks the stage's own ancestor chain.
-      stageEffectivelyHidden: !!stage?.closest('[aria-hidden="true"]'),
+      stageEffectivelyHidden,
       stage: read(stage),
       header: read(header),
       track: read(track),
