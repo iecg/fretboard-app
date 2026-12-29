@@ -26,6 +26,7 @@ import {
 import {
   inspectorActiveTabAtom,
   focusModeAtom,
+  shortcutsModalOpenAtom,
 } from "../store/inspectorAtoms";
 import { toggleMuteAtom } from "@fretflow/fretboard/store/audioAtoms";
 import {
@@ -84,6 +85,14 @@ export function useKeyboardShortcuts() {
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      if (e.key === "?") {
+        e.preventDefault();
+        store.set(shortcutsModalOpenAtom, !store.get(shortcutsModalOpenAtom));
+        return;
+      }
+
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
       switch (e.key) {
         case " ":
           e.preventDefault();
@@ -96,6 +105,8 @@ export function useKeyboardShortcuts() {
           e.preventDefault();
           store.set(stopProgressionPlaybackAtom);
           break;
+        case "l":
+        case "L":
         case "r":
         case "R":
           store.set(

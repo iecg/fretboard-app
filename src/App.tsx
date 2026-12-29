@@ -25,8 +25,13 @@ import { BrandMark } from "./components/BrandMark/BrandMark";
 import { FretFlowWordmark } from "./components/FretFlowWordmark/FretFlowWordmark";
 import { ProgressionSummarySlot } from "./components/ProgressionSummarySlot/ProgressionSummarySlot";
 import { BoardLegend } from "./components/BoardLegend/BoardLegend";
-import { focusModeAtom, showBoardLegendAtom } from "./store/inspectorAtoms";
+import {
+  focusModeAtom,
+  showBoardLegendAtom,
+  shortcutsModalOpenAtom,
+} from "./store/inspectorAtoms";
 import { FocusModeButton } from "./components/FocusModeButton/FocusModeButton";
+import { ShortcutsModal } from "./components/ShortcutsModal/ShortcutsModal";
 import { MainLayoutWrapper } from "./components/MainLayoutWrapper/MainLayoutWrapper";
 import { MobileShell } from "./components/MobileShell/MobileShell";
 import { MobileDock } from "./components/MobileShell/MobileDock";
@@ -71,6 +76,7 @@ function AppContent() {
   const [audioOutputWedged, setAudioOutputWedged] = useAtom(audioOutputWedgedAtom);
   const [showBoardLegend, setShowBoardLegend] = useAtom(showBoardLegendAtom);
   const focusMode = useAtomValue(focusModeAtom);
+  const [shortcutsOpen, setShortcutsOpen] = useAtom(shortcutsModalOpenAtom);
 
   useShareLinkHandler();
   const { canInstall, install, dismiss } = usePWAInstall();
@@ -319,6 +325,7 @@ function AppContent() {
         </button>
       </div>
     )}
+    <ShortcutsModal open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
   </>
   </TooltipProvider>
   );
