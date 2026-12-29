@@ -25,7 +25,8 @@ import { BrandMark } from "./components/BrandMark/BrandMark";
 import { FretFlowWordmark } from "./components/FretFlowWordmark/FretFlowWordmark";
 import { ProgressionSummarySlot } from "./components/ProgressionSummarySlot/ProgressionSummarySlot";
 import { BoardLegend } from "./components/BoardLegend/BoardLegend";
-import { showBoardLegendAtom } from "./store/inspectorAtoms";
+import { focusModeAtom, showBoardLegendAtom } from "./store/inspectorAtoms";
+import { FocusModeButton } from "./components/FocusModeButton/FocusModeButton";
 import { MainLayoutWrapper } from "./components/MainLayoutWrapper/MainLayoutWrapper";
 import { MobileShell } from "./components/MobileShell/MobileShell";
 import { MobileDock } from "./components/MobileShell/MobileDock";
@@ -69,6 +70,7 @@ function AppContent() {
   const [audioError, setAudioError] = useAtom(audioErrorAtom);
   const [audioOutputWedged, setAudioOutputWedged] = useAtom(audioOutputWedgedAtom);
   const [showBoardLegend, setShowBoardLegend] = useAtom(showBoardLegendAtom);
+  const focusMode = useAtomValue(focusModeAtom);
 
   useShareLinkHandler();
   const { canInstall, install, dismiss } = usePWAInstall();
@@ -177,6 +179,7 @@ function AppContent() {
       transport={layout.useSheetShell ? <TempoReadout /> : <HeaderTransportCluster />}
       actions={
         <>
+          {!layout.useSheetShell && <FocusModeButton />}
           <ShareButton />
           <AppHeaderActions
             variant={layout.useSheetShell ? "menu" : "buttons"}
@@ -259,8 +262,9 @@ function AppContent() {
         layoutVariant={layout.variant}
         isChordActive={!!chordType}
         showSummary={layout.showSummary}
-        showControlsPanel={layout.showControlsPanel}
+        showControlsPanel={layout.showControlsPanel && !focusMode}
         showStatusBar={layout.showStatusBar}
+        focusMode={focusMode}
         header={headerNode}
         summary={
           <ProgressionSummarySlot />

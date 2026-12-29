@@ -130,6 +130,10 @@ export interface Dictionary {
     themeToLight: string;
     themeToDark: string;
     dismiss: string;
+    focusModeEnter: string;
+    focusModeExit: string;
+    focusModeEnterTitle: string;
+    focusModeExitTitle: string;
     rotateMessage: string;
     audioOutputWedged: string;
   };

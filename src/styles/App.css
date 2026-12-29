@@ -51,6 +51,13 @@
   max-width: 120rem;
 }
 
+.app-container[data-focus-mode="true"] [data-testid="main-fretboard"] {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 /* Split variants: keep key column flush with grid cell. */
 .app-container[data-layout-variant="tablet-split"] [data-layout-column="key"],
 .app-container[data-layout-variant="desktop-split"] [data-layout-column="key"],

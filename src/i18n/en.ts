@@ -132,6 +132,10 @@ export const en: Dictionary = {
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
     dismiss: "Dismiss",
+    focusModeEnter: "Enter focus mode",
+    focusModeExit: "Exit focus mode",
+    focusModeEnterTitle: "Focus mode (F)",
+    focusModeExitTitle: "Exit focus mode (F)",
     rotateMessage: "Please rotate your device to portrait mode",
     audioOutputWedged:
       "Audio output stopped — a Safari issue after the tab idles or the audio device changes. Fully quit and reopen Safari (⌘Q on Mac) to restore sound.",

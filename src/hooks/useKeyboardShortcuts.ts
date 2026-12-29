@@ -23,7 +23,10 @@ import {
   reorderProgressionStepsAtom,
   requestAuditionAtom,
 } from "@fretflow/fretboard/store/progressionAtoms";
-import { inspectorActiveTabAtom } from "../store/inspectorAtoms";
+import {
+  inspectorActiveTabAtom,
+  focusModeAtom,
+} from "../store/inspectorAtoms";
 import { toggleMuteAtom } from "@fretflow/fretboard/store/audioAtoms";
 import {
   MIN_PROGRESSION_TEMPO_BPM,
@@ -187,6 +190,11 @@ export function useKeyboardShortcuts() {
         case "C":
           e.preventDefault();
           store.set(chordOverlayHiddenAtom, !store.get(chordOverlayHiddenAtom));
+          break;
+        case "f":
+        case "F":
+          e.preventDefault();
+          store.set(focusModeAtom, !store.get(focusModeAtom));
           break;
       }
     };

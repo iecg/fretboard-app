@@ -361,6 +361,30 @@ describe("App", () => {
       });
     });
   });
+
+  it("toggles focus mode via header button and F shortcut on desktop", async () => {
+    setViewport(1440, 900);
+    render(<App />);
+    const container = screen.getByTestId("app-container");
+    const toggle = screen.getByTestId("focus-mode-toggle");
+
+    // Inspector is initially shown.
+    expect(await screen.findByRole("tab", { name: "Overlay" })).toBeInTheDocument();
+    expect(container).not.toHaveAttribute("data-focus-mode");
+
+    // Click button to enter focus mode -> Inspector hidden.
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(container).toHaveAttribute("data-focus-mode", "true");
+    expect(screen.queryByRole("tab", { name: "Overlay" })).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Progression track" })).toBeInTheDocument();
+
+    // Press F to exit focus mode -> Inspector restored.
+    fireEvent.keyDown(window, { key: "f" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(container).not.toHaveAttribute("data-focus-mode");
+    expect(await screen.findByRole("tab", { name: "Overlay" })).toBeInTheDocument();
+  });
 });
 
 describe("Responsive string row sizes", () => {

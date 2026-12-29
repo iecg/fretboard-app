@@ -15,6 +15,7 @@ interface MainLayoutWrapperProps {
   showSummary: boolean;
   showControlsPanel: boolean;
   showStatusBar: boolean;
+  focusMode?: boolean;
 }
 
 export function MainLayoutWrapper({
@@ -31,6 +32,7 @@ export function MainLayoutWrapper({
   showSummary,
   showControlsPanel,
   showStatusBar,
+  focusMode = false,
 }: MainLayoutWrapperProps) {
   return (
     <div
@@ -38,6 +40,7 @@ export function MainLayoutWrapper({
       data-layout-tier={layoutTier}
       data-layout-variant={layoutVariant}
       data-chord-active={isChordActive ? "true" : undefined}
+      data-focus-mode={focusMode ? "true" : undefined}
       data-testid="app-container"
     >
       {header}

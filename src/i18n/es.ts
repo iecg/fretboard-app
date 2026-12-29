@@ -132,6 +132,10 @@ export const es: Dictionary = {
     themeToLight: "Cambiar a tema claro",
     themeToDark: "Cambiar a tema oscuro",
     dismiss: "Cerrar",
+    focusModeEnter: "Activar modo concentración",
+    focusModeExit: "Salir del modo concentración",
+    focusModeEnterTitle: "Modo concentración (F)",
+    focusModeExitTitle: "Salir del modo concentración (F)",
     rotateMessage: "Por favor, gira tu dispositivo a modo vertical",
     audioOutputWedged:
       "El audio se detuvo — un problema de Safari tras dejar la pestaña inactiva o cambiar el dispositivo de audio. Cierra Safari por completo y vuelve a abrirlo (⌘Q en Mac) para restaurar el sonido.",
