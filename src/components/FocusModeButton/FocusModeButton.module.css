@@ -1,4 +1,5 @@
 .active {
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
+  background-color: var(--dc-bg-active);
+  border-color: var(--dc-border-active);
+  color: var(--dc-fg-strong);
 }

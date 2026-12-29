@@ -33,7 +33,6 @@
   flex-direction: column;
   gap: 0.75rem;
   overflow: visible;
-  min-height: 100dvh;
   container-type: inline-size;
   container-name: app-layout;
   background:

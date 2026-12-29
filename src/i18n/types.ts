@@ -352,6 +352,37 @@ export interface Dictionary {
     chromatic: string;
     next: string;
   };
+  summaryChip: {
+    label: string;
+    patternNone: string;
+    patternCaged: string;
+    pattern3nps: string;
+    patternOneString: string;
+    patternTwoStrings: string;
+  };
+  savedProgressions: {
+    saveCurrent: string;
+    namePlaceholder: string;
+    nameLabel: string;
+    confirmSave: string;
+    cancelSave: string;
+    listLabel: string;
+    renameLabel: string;
+    confirmRename: string;
+    cancelRename: string;
+    renameItemPrefix: string;
+    deleteItemPrefix: string;
+    loadItemPrefix: string;
+  };
+  practiceTempo: {
+    groupLabel: string;
+    countIn: string;
+    countInTitle: string;
+    ramp: string;
+    rampTitle: string;
+    loopsWord: string;
+    maxWord: string;
+  };
 }
 
 export type SupportedLanguage = "en" | "es";
