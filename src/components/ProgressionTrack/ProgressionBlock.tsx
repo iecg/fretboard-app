@@ -1,8 +1,9 @@
 import { memo, useMemo, type CSSProperties } from "react";
-import { useAtomValue, type Atom } from "jotai";
+import { useAtomValue, useSetAtom, type Atom } from "jotai";
 import type { ProgressionStep } from "@fretflow/fretboard/progressions/progressionDomain";
 import { formatProgressionDurationLabel, resolveProgressionStep } from "@fretflow/fretboard/progressions/progressionDomain";
 import { scaleNameAtom, rootNoteAtom, preferFlatsAtom } from "@fretflow/fretboard/store/scaleAtoms";
+import { previewChordAtom } from "@fretflow/fretboard/store/chordOverlayAtoms";
 import styles from "./ProgressionTrack.module.css";
 
 interface ProgressionBlockProps {
@@ -13,6 +14,7 @@ interface ProgressionBlockProps {
   startPercent: number;
   widthPercent: number;
   onSelect: (index: number) => void;
+  disablePreview?: boolean;
 }
 
 /**
@@ -33,15 +35,31 @@ function ProgressionBlockComponent({
   startPercent,
   widthPercent,
   onSelect,
+  disablePreview = false,
 }: ProgressionBlockProps) {
   const step = useAtomValue(stepAtom);
   const scaleName = useAtomValue(scaleNameAtom);
   const rootNote = useAtomValue(rootNoteAtom);
   const preferFlats = useAtomValue(preferFlatsAtom);
+  const setPreviewChord = useSetAtom(previewChordAtom);
 
   const resolvedStep = useMemo(() => {
     return resolveProgressionStep(step, scaleName, rootNote, index, preferFlats);
   }, [step, scaleName, rootNote, index, preferFlats]);
+
+  const handlePointerEnter = () => {
+    if (disablePreview || resolvedStep.unavailable || !resolvedStep.root || !resolvedStep.quality) return;
+    setPreviewChord({ root: resolvedStep.root, quality: resolvedStep.quality });
+  };
+
+  const handlePointerLeave = () => {
+    setPreviewChord(null);
+  };
+
+  const handleClick = () => {
+    setPreviewChord(null);
+    onSelect(index);
+  };
 
   const duration = formatProgressionDurationLabel(resolvedStep.duration);
   return (
@@ -55,7 +73,9 @@ function ProgressionBlockComponent({
       } as CSSProperties}
       data-active={active ? "true" : undefined}
       data-unavailable={resolvedStep.unavailable ? "true" : undefined}
-      onClick={() => onSelect(index)}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onClick={handleClick}
       aria-label={`Step ${index + 1}, ${resolvedStep.degree}, ${resolvedStep.resolvedChordLabel ?? "Unavailable"}, ${duration}${active ? ", active" : ""}`}
     >
       <span className={styles.degreeBadge}>{resolvedStep.degree}</span>

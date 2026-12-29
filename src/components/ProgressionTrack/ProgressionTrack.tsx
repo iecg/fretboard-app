@@ -1,10 +1,11 @@
-import { useCallback, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties } from "react";
 import { useSetAtom, useAtomValue } from "jotai";
 import {
   setProgressionActiveStepIndexAtom,
   activeResolvedProgressionStepAtom,
   addProgressionStepAtom,
 } from "@fretflow/fretboard/store/progressionAtoms";
+import { previewChordAtom } from "@fretflow/fretboard/store/chordOverlayAtoms";
 import { useTimelineViewModel } from "./hooks/useTimelineViewModel";
 import { useTimelineAutoScroll } from "./hooks/useTimelineAutoScroll";
 import styles from "./ProgressionTrack.module.css";
@@ -35,6 +36,23 @@ export function ProgressionTrack() {
   const setActiveStep = useSetAtom(setProgressionActiveStepIndexAtom);
   const activeStep = useAtomValue(activeResolvedProgressionStepAtom);
   const addProgressionStep = useSetAtom(addProgressionStepAtom);
+  const setPreviewChord = useSetAtom(previewChordAtom);
+
+  useEffect(() => {
+    if (playing) {
+      setPreviewChord(null);
+    }
+  }, [playing, setPreviewChord]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPreviewChord(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setPreviewChord]);
 
   // Stable callback so memoized ProgressionBlock children don't re-render on
   // every parent render of this component.
@@ -98,6 +116,7 @@ export function ProgressionTrack() {
                   startPercent={layout.startPercent}
                   widthPercent={layout.widthPercent}
                   onSelect={selectStep}
+                  disablePreview={playing}
                 />
               );
             })}

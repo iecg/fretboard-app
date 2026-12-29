@@ -5,6 +5,7 @@ import {
   addSuggestedProgressionStepAtom,
   nextChordSuggestionsAtom,
 } from "@fretflow/fretboard/store/progressionAtoms";
+import { previewChordAtom } from "@fretflow/fretboard/store/chordOverlayAtoms";
 import type { NextChordReason } from "@fretflow/fretboard/progressions/nextChordSuggestions";
 import { useScaleState } from "@fretflow/fretboard/hooks/useScaleState";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -34,6 +35,7 @@ export function ChordSuggestions({ disabled }: { disabled: boolean }) {
   const { rootNote, preferFlats } = useScaleState();
   const suggestions = useAtomValue(nextChordSuggestionsAtom);
   const addSuggested = useSetAtom(addSuggestedProgressionStepAtom);
+  const setPreviewChord = useSetAtom(previewChordAtom);
 
   if (suggestions.length === 0) return null;
 
@@ -55,7 +57,15 @@ export function ChordSuggestions({ disabled }: { disabled: boolean }) {
               type="button"
               className={styles["suggestion-chip"]}
               disabled={disabled}
-              onClick={() => addSuggested(suggestion.degree)}
+              onPointerEnter={() => {
+                if (disabled) return;
+                setPreviewChord({ root: suggestion.root, quality: suggestion.quality });
+              }}
+              onPointerLeave={() => setPreviewChord(null)}
+              onClick={() => {
+                setPreviewChord(null);
+                addSuggested(suggestion.degree);
+              }}
               title={reason}
               aria-label={`${t("controls.addChord")}: ${suggestion.degree} — ${note} ${qualityWord}. ${reason}`}
               data-testid={`chord-suggestion-${suggestion.degree}`}
