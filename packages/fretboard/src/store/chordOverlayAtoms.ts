@@ -85,17 +85,29 @@ export function isInAnyPolygon(
 // layer. Writes go through `updateActiveChordAtom` in songStateAtoms.
 // ---------------------------------------------------------------------------
 
+export interface PreviewChord {
+  root: string;
+  quality: string;
+}
+
 /**
- * Resolved chord root for the active progression step. Falls back to "C" so
- * downstream NOTES-index lookups stay valid when no chord is active.
+ * Ephemeral chord hover preview (never persisted, never mutates progression state).
+ * When non-null, `chordRootAtom` and `chordTypeAtom` read from it so the fretboard
+ * renders the hovered chord's tones without disturbing persisted scale/chord atoms.
+ */
+export const previewChordAtom = atom<PreviewChord | null>(null);
+
+/**
+ * Resolved chord root for the active progression step (or hovered preview chord).
+ * Falls back to "C" so downstream NOTES-index lookups stay valid when no chord is active.
  */
 export const chordRootAtom = atom((get): string => {
-  return get(activeChordRootAtom) ?? "C";
+  return get(previewChordAtom)?.root ?? get(activeChordRootAtom) ?? "C";
 });
 
-/** Resolved chord quality for the active progression step. */
+/** Resolved chord quality for the active progression step (or hovered preview chord). */
 export const chordTypeAtom = atom((get): string | null => {
-  return get(activeChordQualityAtom);
+  return get(previewChordAtom)?.quality ?? get(activeChordQualityAtom);
 });
 
 /**

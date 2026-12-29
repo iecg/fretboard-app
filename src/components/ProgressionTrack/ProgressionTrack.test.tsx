@@ -326,4 +326,34 @@ describe("ProgressionTrack", () => {
     expect(store.get(activeProgressionStepIndexAtom)).toBe(2);
     expect(playhead?.style.transform).toBe("translateX(0px)");
   });
+
+  it("previews chord on pointerEnter without mutating progressionStepsAtom and clears on leave, Escape, and click", async () => {
+    const { previewChordAtom } = await import("@fretflow/fretboard/store/chordOverlayAtoms");
+    const store = makeAtomStore([
+      [progressionStepsAtom, twoBarLeadingProgression],
+      [beatsPerBarAtom, 4],
+      [activeProgressionStepIndexAtom, 0],
+    ]);
+    renderWithStore(<ProgressionTrack />, store);
+    const initialSteps = store.get(progressionStepsAtom);
+
+    const step3 = screen.getByRole("button", { name: /Step 3, vi, A minor, 1 bar/i });
+
+    fireEvent.pointerEnter(step3);
+    expect(store.get(previewChordAtom)).toEqual({ root: "A", quality: "m" });
+    expect(store.get(progressionStepsAtom)).toEqual(initialSteps);
+
+    fireEvent.pointerLeave(step3);
+    expect(store.get(previewChordAtom)).toBeNull();
+
+    fireEvent.pointerEnter(step3);
+    expect(store.get(previewChordAtom)).toEqual({ root: "A", quality: "m" });
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(store.get(previewChordAtom)).toBeNull();
+
+    fireEvent.pointerEnter(step3);
+    fireEvent.click(step3);
+    expect(store.get(previewChordAtom)).toBeNull();
+    expect(store.get(activeProgressionStepIndexAtom)).toBe(2);
+  });
 });

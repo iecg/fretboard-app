@@ -20,6 +20,7 @@ import {
   chordLookupAtom,
   chordLookupRootAtom,
   chordLookupTypeAtom,
+  previewChordAtom,
   memoizedHighlightSet,
   _resetCachedHighlightSet,
 } from "./chordOverlayAtoms";
@@ -1629,5 +1630,33 @@ describe("visibleVoicingMatchesAtom — Full + Scale None fallback (regression 2
       [cagedShapesAtom, new Set<CagedShape>(["C", "A", "G", "E", "D"])],
     ]);
     expect(store.get(visibleVoicingMatchesAtom).length).toBeGreaterThan(0);
+  });
+});
+
+describe("previewChordAtom", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("overrides chordRootAtom and chordTypeAtom without mutating progressionStepsAtom", () => {
+    const steps = progressionWith({ degree: "I" });
+    const store = makeAtomStore([
+      [rootNoteAtom, "C"],
+      [scaleNameAtom, "major"],
+      [progressionStepsAtom, steps],
+    ]);
+
+    expect(store.get(previewChordAtom)).toBeNull();
+    expect(store.get(chordRootAtom)).toBe("C");
+    expect(store.get(chordTypeAtom)).toBe("M");
+
+    store.set(previewChordAtom, { root: "G", quality: "7" });
+    expect(store.get(chordRootAtom)).toBe("G");
+    expect(store.get(chordTypeAtom)).toBe("7");
+    expect(store.get(progressionStepsAtom)).toBe(steps);
+
+    store.set(previewChordAtom, null);
+    expect(store.get(chordRootAtom)).toBe("C");
+    expect(store.get(chordTypeAtom)).toBe("M");
   });
 });
