@@ -717,6 +717,12 @@
   flex: 0 0 auto;
 }
 
+:global([data-placement="sheet"]) .progression-toolbar {
+  margin-left: 0;
+  width: 100%;
+  justify-content: flex-start;
+}
+
 /* ── "Suggested next" chips (function-aware add) ─────────────────────────── */
 
 .suggestion-row {
