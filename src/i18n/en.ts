@@ -356,6 +356,7 @@ export const en: Dictionary = {
   },
   mobileShell: {
     stageLabel: "Fretboard stage",
+    audioWarning: "No sound? Check Silent Mode or Bluetooth output.",
   },
   mobileDock: {
     label: "Playback and controls",

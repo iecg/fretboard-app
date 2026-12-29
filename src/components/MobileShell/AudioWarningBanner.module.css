@@ -1,0 +1,45 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  min-height: var(--size-touch-target, 44px);
+  background: var(--surface-app-panel, var(--bg-color));
+  border-bottom: 1px solid var(--surface-card-border);
+  color: var(--text-main);
+  font-size: var(--text-xs);
+  width: 100%;
+}
+
+.message {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.dismiss {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch-target, 44px);
+  min-height: var(--size-touch-target, 44px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dismiss:hover {
+  color: var(--text-main);
+}
+
+.dismiss:focus-visible {
+  outline: 2px solid var(--faceplate-accent);
+  outline-offset: -2px;
+}

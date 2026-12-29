@@ -32,6 +32,7 @@ import { MobileDock } from "./components/MobileShell/MobileDock";
 import { ShellTransport } from "./components/MobileShell/ShellTransport";
 import { MobileOverlayPanel } from "./components/MobileShell/MobileOverlayPanel";
 import { MobileSongPanel } from "./components/MobileShell/MobileSongPanel";
+import { AudioWarningBanner } from "./components/MobileShell/AudioWarningBanner";
 
 import { ShareButton } from "./components/ShareButton/ShareButton";
 import { useShareLinkHandler } from "./hooks/useShareLinkHandler";
@@ -221,7 +222,12 @@ function AppContent() {
         <MobileShell
           layoutTier={layout.tier}
           layoutVariant={layout.variant}
-          banners={bannersNode}
+          banners={
+            <>
+              {bannersNode}
+              <AudioWarningBanner />
+            </>
+          }
           header={headerNode}
           transport={<ShellTransport />}
           track={<ProgressionSummarySlot />}
