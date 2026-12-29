@@ -15,7 +15,9 @@ import {
   progressionChordVariationsAtom,
   progressionBassVariationsAtom,
   progressionGenreStyleAtom,
+  normalizeLoopRange,
   progressionLoopEnabledAtom,
+  progressionLoopRangeAtom,
   progressionMetronomeEnabledAtom,
   progressionPlaybackBlockedReasonAtom,
   progressionPlaybackLoadingAtom,
@@ -127,7 +129,17 @@ export function useProgressionAudioPlayback() {
   const blocked = useAtomValue(progressionPlaybackBlockedReasonAtom);
   const muted = useAtomValue(isMutedAtom);
   const loopEnabled = useAtomValue(progressionLoopEnabledAtom);
-  const steps = useAtomValue(resolvedProgressionStepsAtom);
+  const loopRange = useAtomValue(progressionLoopRangeAtom);
+  const rawSteps = useAtomValue(resolvedProgressionStepsAtom);
+  const normalizedRange = useMemo(
+    () => normalizeLoopRange(loopRange, rawSteps.length),
+    [loopRange, rawSteps.length],
+  );
+  const stepOffset = normalizedRange ? normalizedRange[0] : 0;
+  const steps = useMemo(
+    () => (normalizedRange ? rawSteps.slice(normalizedRange[0], normalizedRange[1] + 1) : rawSteps),
+    [rawSteps, normalizedRange],
+  );
   const tempo = useAtomValue(progressionTempoBpmAtom);
   const beatsPerBar = useAtomValue(beatsPerBarAtom);
   const swing = useAtomValue(progressionSwingAtom);
@@ -161,6 +173,7 @@ export function useProgressionAudioPlayback() {
     () =>
       JSON.stringify({
         beatsPerBar, // metronome event stream is baked per meter; live changes require rebuild
+        stepOffset,
         steps: steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -174,13 +187,14 @@ export function useProgressionAudioPlayback() {
         chordVariations,
         bassVariations,
       }),
-    [beatsPerBar, steps, chordPatternId, bassPatternId, drumPatternId, drumVariations, chordVariations, bassVariations],
+    [beatsPerBar, stepOffset, steps, chordPatternId, bassPatternId, drumPatternId, drumVariations, chordVariations, bassVariations],
   );
   const cacheRef = useRef<{ key: string; value: BuiltLayers } | null>(null);
   const fullCacheKey = useMemo(
     () =>
       JSON.stringify({
         beatsPerBar,
+        stepOffset,
         steps: steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -199,6 +213,7 @@ export function useProgressionAudioPlayback() {
       }),
     [
       beatsPerBar,
+      stepOffset,
       steps,
       chordPatternId,
       bassPatternId,
@@ -232,6 +247,7 @@ export function useProgressionAudioPlayback() {
 
   const buildInputsRef = useRef({
     steps,
+    stepOffset,
     chordPatternId,
     bassPatternId,
     drumPatternId,
@@ -252,6 +268,7 @@ export function useProgressionAudioPlayback() {
   useEffect(() => {
     buildInputsRef.current = {
       steps,
+      stepOffset,
       chordPatternId,
       bassPatternId,
       drumPatternId,
@@ -505,6 +522,7 @@ export function useProgressionAudioPlayback() {
       let built;
       const currentCacheKey = JSON.stringify({
         beatsPerBar: inputs.beatsPerBar,
+        stepOffset: inputs.stepOffset,
         steps: inputs.steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -576,11 +594,12 @@ export function useProgressionAudioPlayback() {
       const chordOnsetPart = eng.createProgressionPart<ChordOnsetEvent>({
         events: built.chordOnsets, loop: inputs.loopEnabled, loopEnd: totalDurationSec,
         onEvent: (audioTime, event) => {
-          eng.setActiveStep(event.stepIndex, audioTime, event.durationSec, event.cumulativeStartSec, totalDurationSec);
+          const actualStepIndex = event.stepIndex + inputs.stepOffset;
+          eng.setActiveStep(actualStepIndex, audioTime, event.durationSec, event.cumulativeStartSec, totalDurationSec);
           eng.getDraw().schedule(() => {
             if (!hasFiredOnce) { hasFiredOnce = true; setLoading(false); }
             if (event.isFirstBar) {
-              setActiveStepIndex(event.stepIndex);
+              setActiveStepIndex(actualStepIndex);
             }
           }, audioTime);
         },

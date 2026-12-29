@@ -26,6 +26,8 @@ import {
   moveProgressionStepAtom,
   reorderProgressionStepsAtom,
   progressionLoopEnabledAtom,
+  progressionLoopRangeAtom,
+  normalizeLoopRange,
   progressionPlaybackBlockedReasonAtom,
   progressionPlayingAtom,
   progressionStepDurationMsAtom,
@@ -972,6 +974,61 @@ describe("reorderProgressionStepsAtom", () => {
     store.set(moveProgressionStepAtom, { id: "c", direction: -1 });
 
     expect(store.get(progressionStepsAtom).map((s) => s.id)).toEqual(["a", "c", "b"]);
+    expect(store.get(activeProgressionStepIndexAtom)).toBe(1);
+  });
+});
+
+describe("progressionLoopRangeAtom", () => {
+  const seed = () => [
+    { id: "a", degree: "I" as const, duration: { value: 1, unit: "bar" as const }, qualityOverride: null, manualRoot: null },
+    { id: "b", degree: "IV" as const, duration: { value: 1, unit: "bar" as const }, qualityOverride: null, manualRoot: null },
+    { id: "c", degree: "V" as const, duration: { value: 1, unit: "bar" as const }, qualityOverride: null, manualRoot: null },
+    { id: "d", degree: "vi" as const, duration: { value: 1, unit: "bar" as const }, qualityOverride: null, manualRoot: null },
+  ];
+
+  it("normalizeLoopRange orders and clamps bounds or returns null when out of range", () => {
+    expect(normalizeLoopRange(null, 4)).toBeNull();
+    expect(normalizeLoopRange([0, 1], 0)).toBeNull();
+    expect(normalizeLoopRange([2, 1], 4)).toEqual([1, 2]);
+    expect(normalizeLoopRange([1, 9], 4)).toEqual([1, 3]);
+    expect(normalizeLoopRange([5, 7], 4)).toBeNull();
+  });
+
+  it("adjusts or clears loop range on remove and reorder", () => {
+    const store = createStore();
+    store.set(progressionStepsAtom, seed());
+    store.set(progressionLoopRangeAtom, [1, 2]);
+
+    // Removing step before range shifts range left by 1
+    store.set(removeProgressionStepAtom, "a");
+    expect(store.get(progressionLoopRangeAtom)).toEqual([0, 1]);
+
+    // Reordering clears the range
+    store.set(reorderProgressionStepsAtom, { from: 0, to: 2 });
+    expect(store.get(progressionLoopRangeAtom)).toBeNull();
+  });
+
+  it("clears single-step loop range when that step is removed", () => {
+    const store = createStore();
+    store.set(progressionStepsAtom, seed());
+    store.set(progressionLoopRangeAtom, [1, 1]);
+
+    store.set(removeProgressionStepAtom, "b");
+    expect(store.get(progressionLoopRangeAtom)).toBeNull();
+  });
+
+  it("loops playback within [start, end] when playing and loop enabled", () => {
+    const store = createStore();
+    store.set(progressionStepsAtom, seed());
+    store.set(progressionLoopEnabledAtom, true);
+    store.set(progressionLoopRangeAtom, [1, 2]);
+    store.set(activeProgressionStepIndexAtom, 1);
+    store.set(setProgressionPlayingAtom, true);
+
+    store.set(advanceProgressionPlaybackAtom);
+    expect(store.get(activeProgressionStepIndexAtom)).toBe(2);
+
+    store.set(advanceProgressionPlaybackAtom);
     expect(store.get(activeProgressionStepIndexAtom)).toBe(1);
   });
 });

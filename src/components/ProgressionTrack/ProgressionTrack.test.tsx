@@ -326,4 +326,27 @@ describe("ProgressionTrack", () => {
     expect(store.get(activeProgressionStepIndexAtom)).toBe(2);
     expect(playhead?.style.transform).toBe("translateX(0px)");
   });
+
+  it("sets a section loop range on Shift-click, renders bracket, and clears via button", async () => {
+    const { progressionLoopRangeAtom } = await import("@fretflow/fretboard/store/progressionAtoms");
+    const store = makeAtomStore([
+      [progressionStepsAtom, twoBarLeadingProgression],
+      [beatsPerBarAtom, 4],
+      [activeProgressionStepIndexAtom, 1],
+    ]);
+    renderWithStore(<ProgressionTrack />, store);
+
+    expect(screen.queryByTestId("progression-loop-bracket")).not.toBeInTheDocument();
+
+    const step3 = screen.getByRole("button", { name: /Step 3, vi, A minor, 1 bar/i });
+    fireEvent.click(step3, { shiftKey: true });
+
+    expect(store.get(progressionLoopRangeAtom)).toEqual([1, 2]);
+    expect(screen.getByTestId("progression-loop-bracket")).toBeInTheDocument();
+    expect(step3).toHaveAttribute("data-loop-selected", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: /clear section loop/i }));
+    expect(store.get(progressionLoopRangeAtom)).toBeNull();
+    expect(screen.queryByTestId("progression-loop-bracket")).not.toBeInTheDocument();
+  });
 });
