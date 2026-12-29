@@ -1,9 +1,11 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import clsx from "clsx";
 import sharedStyles from "../shared/shared.module.css";
 import styles from "./MobilePanels.module.css";
+
+const SWIPE_DISMISS_PX = 80;
 
 interface MobilePanelProps {
   /** Which dock tab owns this panel — drives ids, testids, and height. */
@@ -25,8 +27,7 @@ interface MobilePanelProps {
  *
  * Deliberately NO focus trap and NO tap-outside dismissal: the chrome above
  * the panel must stay interactive — that is the panels' purpose. Closing is
- * explicit (close button, Escape, or the dock toggle), and focus returns to
- * the owning dock toggle by hand (a modal's focus scope would do this for us).
+ * explicit (close button, Escape, dock toggle, or swiping the header down).
  */
 export function MobilePanel({
   panelId,
@@ -37,17 +38,45 @@ export function MobilePanel({
   children,
 }: MobilePanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
 
   // Move SR/keyboard context into the panel once, when it opens — without
   // trapping. A stable ref + effect avoids re-focusing on every render (which
   // an inline ref callback would do, stealing focus from interactive children).
   useEffect(() => {
-    if (open) panelRef.current?.focus({ preventScroll: true });
+    if (open) {
+      panelRef.current?.focus({ preventScroll: true });
+    }
   }, [open]);
 
   const close = () => {
+    setDragOffsetY(0);
     onClose();
     document.getElementById(`dock-toggle-${panelId}`)?.focus();
+  };
+
+  const handleHeaderPointerDown = (event: PointerEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    dragStartYRef.current = event.clientY;
+    setDragOffsetY(0);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleHeaderPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (dragStartYRef.current === null) return;
+    setDragOffsetY(Math.max(0, event.clientY - dragStartYRef.current));
+  };
+
+  const handleHeaderPointerEnd = (event: PointerEvent<HTMLElement>) => {
+    if (dragStartYRef.current === null) return;
+    const deltaY = event.clientY - dragStartYRef.current;
+    dragStartYRef.current = null;
+    if (deltaY >= SWIPE_DISMISS_PX) {
+      close();
+    } else {
+      setDragOffsetY(0);
+    }
   };
 
   return (
@@ -65,6 +94,7 @@ export function MobilePanel({
           )}
           tabIndex={-1}
           ref={panelRef}
+          style={dragOffsetY > 0 ? { transform: `translateY(${dragOffsetY}px)` } : undefined}
           onKeyDown={(event) => {
             if (event.key === "Escape") close();
           }}
@@ -73,7 +103,18 @@ export function MobilePanel({
           exit={{ y: "110%" }}
           transition={{ duration: 0.28, ease: "easeOut" }}
         >
-          <header className={styles.panelHeader}>
+          <header
+            className={styles.panelHeader}
+            data-testid={`${panelId}-panel-header`}
+            onPointerDown={handleHeaderPointerDown}
+            onPointerMove={handleHeaderPointerMove}
+            onPointerUp={handleHeaderPointerEnd}
+            onPointerCancel={() => {
+              dragStartYRef.current = null;
+              setDragOffsetY(0);
+            }}
+          >
+            <span className={styles.dragHandle} aria-hidden="true" />
             <h2 id={`mobile-${panelId}-panel-title`} className={styles.panelTitle}>
               {title}
             </h2>

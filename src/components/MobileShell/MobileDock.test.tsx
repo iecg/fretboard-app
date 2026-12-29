@@ -56,6 +56,12 @@ describe("MobileDock", () => {
     expect(screen.getByTestId("dock-toggle-song")).not.toHaveAttribute("aria-haspopup");
   });
 
+  it("renders a thumb-zone Play/Stop button", () => {
+    const store = makeAtomStore([]);
+    renderWithStore(<MobileDock />, store);
+    expect(screen.getByTestId("dock-play")).toBeInTheDocument();
+  });
+
   it("has no axe violations", async () => {
     const store = makeAtomStore([]);
     const { container } = renderWithStore(<MobileDock />, store);
