@@ -25,6 +25,13 @@ if [ -z "$PW_VERSION" ] || [ "$PW_VERSION" = "undefined" ]; then
   exit 1
 fi
 
+PNPM_VERSION="$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '')")"
+
+if [ -z "$PNPM_VERSION" ] || [ "$PNPM_VERSION" = "undefined" ]; then
+  echo "Error: Could not determine pnpm version from package.json packageManager field"
+  exit 1
+fi
+
 echo "Running Linux visual regression tests using Playwright v$PW_VERSION..."
 
 # --ipc=host: required for Chromium in Docker (Playwright docs). Without it,
@@ -33,10 +40,11 @@ echo "Running Linux visual regression tests using Playwright v$PW_VERSION..."
 docker run --rm \
   --ipc=host \
   --user root \
+  -e PNPM_VERSION="$PNPM_VERSION" \
   -v "$(pwd):/work" \
   -v /work/node_modules \
   -w /work \
   "mcr.microsoft.com/playwright:v$PW_VERSION-jammy" \
-  bash -lc 'corepack enable && pnpm install --frozen-lockfile && pnpm exec playwright test --config=playwright.config.visual.ts "$@"' -- "$@"
+  bash -lc 'npm install -g "pnpm@$PNPM_VERSION" && pnpm install --frozen-lockfile && pnpm exec playwright test --config=playwright.config.visual.ts "$@"' -- "$@"
 
 echo "Linux visual regression tests completed successfully."
