@@ -18,11 +18,11 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-# Extract Playwright version from package.json
-PW_VERSION="$(node -p "require('./package.json').devDependencies['@playwright/test']" | sed 's/[\^~]//')"
+# Extract the installed Playwright version (lockfile-resolved, not the range)
+PW_VERSION="$(node -p "require('@playwright/test/package.json').version")"
 
 if [ -z "$PW_VERSION" ] || [ "$PW_VERSION" = "undefined" ]; then
-  echo "Error: Could not determine @playwright/test version from package.json."
+  echo "Error: Could not determine installed @playwright/test version."
   exit 1
 fi
 
