@@ -58,4 +58,10 @@ describe("SongControls button chrome", () => {
       /:global\(\[data-layout-tier="mobile"\]\)\s+\.editor-pager\s*\{[^}]*order:\s*3/s,
     );
   });
+
+  it("aligns the wrapped progression toolbar inside sheet placement", () => {
+    expect(css).toMatch(
+      /:global\(\[data-placement="sheet"\]\)\s+\.progression-toolbar\s*\{[^}]*margin-left:\s*0/s,
+    );
+  });
 });

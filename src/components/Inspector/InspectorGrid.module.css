@@ -30,6 +30,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+:global([data-layout-tier="mobile"]) .propGrid[data-columns="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .prop {
   display: flex;
   flex-direction: column;
