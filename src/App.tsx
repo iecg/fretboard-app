@@ -25,7 +25,8 @@ import { BrandMark } from "./components/BrandMark/BrandMark";
 import { FretFlowWordmark } from "./components/FretFlowWordmark/FretFlowWordmark";
 import { ProgressionSummarySlot } from "./components/ProgressionSummarySlot/ProgressionSummarySlot";
 import { BoardLegend } from "./components/BoardLegend/BoardLegend";
-import { showBoardLegendAtom } from "./store/inspectorAtoms";
+import { ShortcutsModal } from "./components/ShortcutsModal/ShortcutsModal";
+import { showBoardLegendAtom, shortcutsModalOpenAtom } from "./store/inspectorAtoms";
 import { MainLayoutWrapper } from "./components/MainLayoutWrapper/MainLayoutWrapper";
 import { MobileShell } from "./components/MobileShell/MobileShell";
 import { MobileDock } from "./components/MobileShell/MobileDock";
@@ -69,6 +70,7 @@ function AppContent() {
   const [audioError, setAudioError] = useAtom(audioErrorAtom);
   const [audioOutputWedged, setAudioOutputWedged] = useAtom(audioOutputWedgedAtom);
   const [showBoardLegend, setShowBoardLegend] = useAtom(showBoardLegendAtom);
+  const [shortcutsOpen, setShortcutsOpen] = useAtom(shortcutsModalOpenAtom);
 
   useShareLinkHandler();
   const { canInstall, install, dismiss } = usePWAInstall();
@@ -315,6 +317,7 @@ function AppContent() {
         </button>
       </div>
     )}
+    <ShortcutsModal open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
   </>
   </TooltipProvider>
   );
