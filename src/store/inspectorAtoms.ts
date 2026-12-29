@@ -7,3 +7,4 @@ export const showBoardLegendAtom = atomWithStorage<boolean>(
   "fretflow:show-board-legend",
   false,
 );
+export const focusModeAtom = atom<boolean>(false);
