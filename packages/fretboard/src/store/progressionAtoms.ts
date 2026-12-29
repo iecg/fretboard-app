@@ -128,6 +128,28 @@ export const progressionLoopEnabledAtom = atomWithStorage<boolean>(
   GET_ON_INIT,
 );
 
+export type ProgressionLoopRange = readonly [number, number] | null;
+
+/**
+ * Clamp and normalize a section loop range `[start, end]` against `stepCount`.
+ * Returns `null` when empty, invalid, or no steps exist.
+ */
+export function normalizeLoopRange(
+  range: ProgressionLoopRange,
+  stepCount: number,
+): ProgressionLoopRange {
+  if (!range || stepCount <= 0) return null;
+  const rawStart = Math.min(range[0], range[1]);
+  const rawEnd = Math.max(range[0], range[1]);
+  if (rawStart >= stepCount || rawEnd < 0) return null;
+  const start = Math.max(0, Math.min(rawStart, stepCount - 1));
+  const end = Math.max(0, Math.min(rawEnd, stepCount - 1));
+  return [start, end];
+}
+
+/** Optional inclusive `[startIndex, endIndex]` section loop range (transient). */
+export const progressionLoopRangeAtom = atom<ProgressionLoopRange>(null);
+
 /**
  * Preview — hear how the selected slot sits in context without replaying the
  * whole progression ("Preview" in the UI; "audition" internally). Plays the
@@ -626,9 +648,26 @@ export const addSuggestedProgressionStepAtom = atom(null, (_get, set, degree: De
 
 export const removeProgressionStepAtom = atom(null, (get, set, id: string) => {
   set(loadedPresetIdAtom, null);
-  const next = get(progressionStepsAtom).filter((step) => step.id !== id);
+  const currentSteps = get(progressionStepsAtom);
+  const removedIndex = currentSteps.findIndex((step) => step.id === id);
+  const next = currentSteps.filter((step) => step.id !== id);
   set(progressionStepsAtom, next);
   set(activeProgressionStepIndexAtom, clampProgressionIndex(get(activeProgressionStepIndexAtom), next));
+  const currentRange = get(progressionLoopRangeAtom);
+  if (currentRange && removedIndex !== -1) {
+    if (next.length === 0) {
+      set(progressionLoopRangeAtom, null);
+    } else {
+      const [rawStart, rawEnd] = [Math.min(currentRange[0], currentRange[1]), Math.max(currentRange[0], currentRange[1])];
+      if (rawStart === rawEnd && removedIndex === rawStart) {
+        set(progressionLoopRangeAtom, null);
+      } else {
+        const nextStart = removedIndex < rawStart ? rawStart - 1 : rawStart;
+        const nextEnd = removedIndex <= rawEnd ? rawEnd - 1 : rawEnd;
+        set(progressionLoopRangeAtom, normalizeLoopRange([nextStart, nextEnd], next.length));
+      }
+    }
+  }
   // Removing the final step leaves nothing to play, so stop playback AND
   // clear the deadline — otherwise the next render of
   // `progressionStepDeadlineAtom` could still hold a stale timer that the
@@ -653,6 +692,8 @@ export const reorderProgressionStepsAtom = atom(null, (get, set, update: { from:
   set(loadedPresetIdAtom, null);
   set(progressionStepsAtom, next);
   set(activeProgressionStepIndexAtom, to);
+  // Clear section loop on reorder so playback doesn't loop unintended chords.
+  set(progressionLoopRangeAtom, null);
 });
 
 export const moveProgressionStepAtom = atom(null, (get, set, update: { id: string; direction: -1 | 1 }) => {
@@ -765,13 +806,21 @@ export const updateProgressionStepCachedDegreeAtom = atom(
 );
 
 export const advanceProgressionPlaybackAtom = atom(null, (get, set) => {
+  const resolved = get(resolvedProgressionStepsAtom);
+  const range = normalizeLoopRange(get(progressionLoopRangeAtom), resolved.length);
   const allowWrap = get(progressionPlayingStateAtom) && get(progressionLoopEnabledAtom);
-  const next = findNextResolvableStepIndex(
-    get(resolvedProgressionStepsAtom),
-    get(activeProgressionStepIndexAtom),
-    1,
-    allowWrap,
-  );
+  const current = get(activeProgressionStepIndexAtom);
+  let next: number | null;
+  if (range && get(progressionPlayingStateAtom)) {
+    const [start, end] = range;
+    if (current < start || current >= end) {
+      next = allowWrap || current < start ? start : null;
+    } else {
+      next = current + 1;
+    }
+  } else {
+    next = findNextResolvableStepIndex(resolved, current, 1, allowWrap);
+  }
   if (next === null) {
     set(progressionPlayingStateAtom, false);
     set(progressionStepDeadlineAtom, null);
@@ -814,6 +863,7 @@ export const resetProgressionAtomsAtom = atom(null, (_get, set) => {
   set(progressionStepsAtom, RESET);
   set(progressionTempoBpmAtom, RESET);
   set(progressionLoopEnabledAtom, RESET);
+  set(progressionLoopRangeAtom, null);
   set(progressionChordEnabledAtom, RESET);
   set(progressionBassEnabledAtom, RESET);
   set(progressionDrumsEnabledAtom, RESET);

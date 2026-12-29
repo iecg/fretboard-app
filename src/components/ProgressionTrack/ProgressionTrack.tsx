@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, type CSSProperties } from "react";
-import { useSetAtom, useAtomValue } from "jotai";
+import { useSetAtom, useAtomValue, useAtom } from "jotai";
 import {
   setProgressionActiveStepIndexAtom,
   activeResolvedProgressionStepAtom,
   addProgressionStepAtom,
+  progressionLoopRangeAtom,
+  normalizeLoopRange,
 } from "@fretflow/fretboard/store/progressionAtoms";
 import { previewChordAtom } from "@fretflow/fretboard/store/chordOverlayAtoms";
 import { useTimelineViewModel } from "./hooks/useTimelineViewModel";
@@ -37,6 +39,8 @@ export function ProgressionTrack() {
   const activeStep = useAtomValue(activeResolvedProgressionStepAtom);
   const addProgressionStep = useSetAtom(addProgressionStepAtom);
   const setPreviewChord = useSetAtom(previewChordAtom);
+  const [loopRange, setLoopRange] = useAtom(progressionLoopRangeAtom);
+  const activeLoopRange = normalizeLoopRange(loopRange, stepAtoms.length);
 
   useEffect(() => {
     if (playing) {
@@ -57,11 +61,33 @@ export function ProgressionTrack() {
   // Stable callback so memoized ProgressionBlock children don't re-render on
   // every parent render of this component.
   const selectStep = useCallback(
-    (index: number) => {
+    (index: number, shiftKey?: boolean) => {
+      if (shiftKey) {
+        if (activeLoopRange && activeLoopRange[0] === index && activeLoopRange[1] === index) {
+          setLoopRange(null);
+          return;
+        }
+        const anchor = activeLoopRange ? activeLoopRange[0] : Math.max(0, displayedStepIndex);
+        const start = Math.min(anchor, index);
+        const end = Math.max(anchor, index);
+        setLoopRange([start, end]);
+        return;
+      }
       if (playing) return;
       setActiveStep(index);
     },
-    [setActiveStep, playing],
+    [setActiveStep, playing, activeLoopRange, displayedStepIndex, setLoopRange],
+  );
+
+  const toggleLongPressLoop = useCallback(
+    (index: number) => {
+      if (activeLoopRange && activeLoopRange[0] === index && activeLoopRange[1] === index) {
+        setLoopRange(null);
+      } else {
+        setLoopRange([index, index]);
+      }
+    },
+    [activeLoopRange, setLoopRange],
   );
 
   const trackRef = useRef<HTMLElement>(null);
@@ -69,6 +95,14 @@ export function ProgressionTrack() {
 
   const mobileTimelineMinWidthRem =
     (totalBarsForDisplay / shortestDurationBars) * MIN_BLOCK_REM;
+
+  const loopStartLayout = activeLoopRange ? blockLayouts[activeLoopRange[0]] : undefined;
+  const loopEndLayout = activeLoopRange ? blockLayouts[activeLoopRange[1]] : undefined;
+  const loopLeftPercent = loopStartLayout?.startPercent ?? 0;
+  const loopWidthPercent =
+    loopStartLayout && loopEndLayout
+      ? loopEndLayout.startPercent + loopEndLayout.widthPercent - loopStartLayout.startPercent
+      : 0;
 
   return (
     <section
@@ -93,6 +127,27 @@ export function ProgressionTrack() {
           subdivisionsPerBar={subdivisionsPerBar}
         />
         <div className={styles.lane}>
+          {activeLoopRange && loopWidthPercent > 0 && (
+            <div
+              className={styles.loopBracket}
+              data-testid="progression-loop-bracket"
+              style={{
+                left: `${loopLeftPercent}%`,
+                width: `calc(${loopWidthPercent}% - 3px)`,
+              }}
+              aria-label={`Section loop: steps ${activeLoopRange[0] + 1} to ${activeLoopRange[1] + 1}`}
+            >
+              <button
+                type="button"
+                className={styles.loopBracketClear}
+                onClick={() => setLoopRange(null)}
+                aria-label="Clear section loop"
+                title="Clear section loop"
+              >
+                ×
+              </button>
+            </div>
+          )}
           <ProgressionPlayhead
             playing={playing && canPlay}
             stepStartBar={transportStartBar}
@@ -106,16 +161,20 @@ export function ProgressionTrack() {
                 startPercent: 0,
                 widthPercent: 0,
               };
+              const inLoopRange =
+                !!activeLoopRange && index >= activeLoopRange[0] && index <= activeLoopRange[1];
               return (
                 <ProgressionBlock
                   key={`${stepAtom}`}
                   stepAtom={stepAtom}
                   index={index}
                   active={index === displayedStepIndex}
+                  inLoopRange={inLoopRange}
                   durationBars={layout.durationBars}
                   startPercent={layout.startPercent}
                   widthPercent={layout.widthPercent}
                   onSelect={selectStep}
+                  onLongPress={toggleLongPressLoop}
                   disablePreview={playing}
                 />
               );

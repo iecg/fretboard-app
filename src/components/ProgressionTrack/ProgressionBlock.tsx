@@ -1,4 +1,4 @@
-import { memo, useMemo, type CSSProperties } from "react";
+import { memo, useMemo, useRef, type CSSProperties, type MouseEvent } from "react";
 import { useAtomValue, useSetAtom, type Atom } from "jotai";
 import type { ProgressionStep } from "@fretflow/fretboard/progressions/progressionDomain";
 import { formatProgressionDurationLabel, resolveProgressionStep } from "@fretflow/fretboard/progressions/progressionDomain";
@@ -6,14 +6,18 @@ import { scaleNameAtom, rootNoteAtom, preferFlatsAtom } from "@fretflow/fretboar
 import { previewChordAtom } from "@fretflow/fretboard/store/chordOverlayAtoms";
 import styles from "./ProgressionTrack.module.css";
 
+const LONG_PRESS_MS = 450;
+
 interface ProgressionBlockProps {
   stepAtom: Atom<ProgressionStep>;
   index: number;
   active: boolean;
+  inLoopRange?: boolean;
   durationBars: number;
   startPercent: number;
   widthPercent: number;
-  onSelect: (index: number) => void;
+  onSelect: (index: number, shiftKey?: boolean) => void;
+  onLongPress?: (index: number) => void;
   disablePreview?: boolean;
 }
 
@@ -31,10 +35,12 @@ function ProgressionBlockComponent({
   stepAtom,
   index,
   active,
+  inLoopRange = false,
   durationBars,
   startPercent,
   widthPercent,
   onSelect,
+  onLongPress,
   disablePreview = false,
 }: ProgressionBlockProps) {
   const step = useAtomValue(stepAtom);
@@ -42,23 +48,47 @@ function ProgressionBlockComponent({
   const rootNote = useAtomValue(rootNoteAtom);
   const preferFlats = useAtomValue(preferFlatsAtom);
   const setPreviewChord = useSetAtom(previewChordAtom);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressFiredRef = useRef(false);
 
   const resolvedStep = useMemo(() => {
     return resolveProgressionStep(step, scaleName, rootNote, index, preferFlats);
   }, [step, scaleName, rootNote, index, preferFlats]);
+
+  const cancelLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
 
   const handlePointerEnter = () => {
     if (disablePreview || resolvedStep.unavailable || !resolvedStep.root || !resolvedStep.quality) return;
     setPreviewChord({ root: resolvedStep.root, quality: resolvedStep.quality });
   };
 
+  const handlePointerDown = () => {
+    if (!onLongPress) return;
+    longPressFiredRef.current = false;
+    cancelLongPress();
+    longPressTimerRef.current = setTimeout(() => {
+      longPressFiredRef.current = true;
+      onLongPress(index);
+    }, LONG_PRESS_MS);
+  };
+
   const handlePointerLeave = () => {
+    cancelLongPress();
     setPreviewChord(null);
   };
 
-  const handleClick = () => {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     setPreviewChord(null);
-    onSelect(index);
+    if (longPressFiredRef.current) {
+      longPressFiredRef.current = false;
+      return;
+    }
+    onSelect(index, e.shiftKey);
   };
 
   const duration = formatProgressionDurationLabel(resolvedStep.duration);
@@ -72,11 +102,15 @@ function ProgressionBlockComponent({
         width: `calc(${widthPercent}% - 3px)`,
       } as CSSProperties}
       data-active={active ? "true" : undefined}
+      data-loop-selected={inLoopRange ? "true" : undefined}
       data-unavailable={resolvedStep.unavailable ? "true" : undefined}
       onPointerEnter={handlePointerEnter}
+      onPointerDown={handlePointerDown}
+      onPointerUp={cancelLongPress}
       onPointerLeave={handlePointerLeave}
+      onPointerCancel={cancelLongPress}
       onClick={handleClick}
-      aria-label={`Step ${index + 1}, ${resolvedStep.degree}, ${resolvedStep.resolvedChordLabel ?? "Unavailable"}, ${duration}${active ? ", active" : ""}`}
+      aria-label={`Step ${index + 1}, ${resolvedStep.degree}, ${resolvedStep.resolvedChordLabel ?? "Unavailable"}, ${duration}${active ? ", active" : ""}${inLoopRange ? ", in loop range" : ""}`}
     >
       <span className={styles.degreeBadge}>{resolvedStep.degree}</span>
       <span className={styles.blockText}>

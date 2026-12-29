@@ -90,7 +90,7 @@ src/
 
 - **Vitest** + Testing Library for unit/component (jsdom). Coverage via `@vitest/coverage-v8`.
 - **Playwright** for e2e + visual regression. Configs: default (dev server), production (serves `dist/`), production-base, visual.
-- **Visual regression suites** under `e2e/`: `app-components`, `app-layout`, `app-mobile`, `app-overlays`, `fretboard-svg` — each with committed darwin + linux snapshots. **If a PR changes the UI (layout, colors, spacing, filters, or visible copy), the affected visual regression snapshots must be updated in that PR.** Update via `pnpm run test:visual:update` (darwin), `pnpm run test:visual:update:linux` (cross-platform), or by pulling the rendered `*-actual.png` files from CI's `playwright-visual-results` artifact and committing them to the matching `-chromium-linux.png` paths.
+- **Visual regression suites** under `e2e/`: `app-components`, `app-layout`, `app-mobile`, `app-overlays`, `fretboard-svg` — each with committed darwin + linux snapshots. **If a PR changes the UI (layout, colors, spacing, filters, or visible copy), the affected visual regression snapshots must be updated inside that same PR before merging — `Visual Regression` gates `Quality Gate` and blocks merge on GitHub.** Update via `pnpm run test:visual:update` (darwin), `pnpm run test:visual:update:linux` (cross-platform), or by downloading CI's `playwright-visual-results` artifact (`gh run download <run-id> -n playwright-visual-results`) and committing each `*-actual.png` to its matching `-chromium-linux.png` path.
 - **a11y:** `vitest-axe` + `eslint-plugin-jsx-a11y`.
 
 ## Reference docs (read on demand — do not preload)

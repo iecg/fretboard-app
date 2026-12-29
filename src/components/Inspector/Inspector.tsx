@@ -5,6 +5,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { INSPECTOR_TABS, type InspectorTabId } from "./tabs";
 import { inspectorActiveTabAtom } from "../../store/inspectorAtoms";
 import { ViewTab } from "./ViewTab";
+import { InspectorSummaryChip } from "./InspectorSummaryChip";
 import styles from "./Inspector.module.css";
 
 // Code-split: SongControls is the heaviest control subtree; load on first open.
@@ -60,7 +61,10 @@ export function Inspector() {
       value={active}
       onValueChange={handleValueChange}
     >
-      <div className={styles.tabHeader}>{tabList}</div>
+      <div className={styles.tabHeader}>
+        {tabList}
+        <InspectorSummaryChip activeTab={active} onSelectTab={handleValueChange} />
+      </div>
       {INSPECTOR_TABS.map((tab) => (
         <RadixTabs.Content
           key={tab.id}

@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { getNoteFrequency } from "@fretflow/core";
 import { IS_TEST } from "../env";
-import { audioOutputWedgedAtom, audioQualityAtom, isMutedAtom } from "../store/audioAtoms";
+import {
+  audioOutputWedgedAtom,
+  audioQualityAtom,
+  computeNextRampTempo,
+  countInEnabledAtom,
+  isMutedAtom,
+  tempoRampAtom,
+} from "../store/audioAtoms";
 import {
   beatsPerBarAtom,
   progressionBassEnabledAtom,
@@ -15,7 +22,9 @@ import {
   progressionChordVariationsAtom,
   progressionBassVariationsAtom,
   progressionGenreStyleAtom,
+  normalizeLoopRange,
   progressionLoopEnabledAtom,
+  progressionLoopRangeAtom,
   progressionMetronomeEnabledAtom,
   progressionPlaybackBlockedReasonAtom,
   progressionPlaybackLoadingAtom,
@@ -126,8 +135,19 @@ export function useProgressionAudioPlayback() {
   const playing = useAtomValue(progressionPlayingAtom);
   const blocked = useAtomValue(progressionPlaybackBlockedReasonAtom);
   const muted = useAtomValue(isMutedAtom);
+  const countInEnabled = useAtomValue(countInEnabledAtom);
   const loopEnabled = useAtomValue(progressionLoopEnabledAtom);
-  const steps = useAtomValue(resolvedProgressionStepsAtom);
+  const loopRange = useAtomValue(progressionLoopRangeAtom);
+  const rawSteps = useAtomValue(resolvedProgressionStepsAtom);
+  const normalizedRange = useMemo(
+    () => normalizeLoopRange(loopRange, rawSteps.length),
+    [loopRange, rawSteps.length],
+  );
+  const stepOffset = normalizedRange ? normalizedRange[0] : 0;
+  const steps = useMemo(
+    () => (normalizedRange ? rawSteps.slice(normalizedRange[0], normalizedRange[1] + 1) : rawSteps),
+    [rawSteps, normalizedRange],
+  );
   const tempo = useAtomValue(progressionTempoBpmAtom);
   const beatsPerBar = useAtomValue(beatsPerBarAtom);
   const swing = useAtomValue(progressionSwingAtom);
@@ -161,6 +181,7 @@ export function useProgressionAudioPlayback() {
     () =>
       JSON.stringify({
         beatsPerBar, // metronome event stream is baked per meter; live changes require rebuild
+        stepOffset,
         steps: steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -174,13 +195,14 @@ export function useProgressionAudioPlayback() {
         chordVariations,
         bassVariations,
       }),
-    [beatsPerBar, steps, chordPatternId, bassPatternId, drumPatternId, drumVariations, chordVariations, bassVariations],
+    [beatsPerBar, stepOffset, steps, chordPatternId, bassPatternId, drumPatternId, drumVariations, chordVariations, bassVariations],
   );
   const cacheRef = useRef<{ key: string; value: BuiltLayers } | null>(null);
   const fullCacheKey = useMemo(
     () =>
       JSON.stringify({
         beatsPerBar,
+        stepOffset,
         steps: steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -199,6 +221,7 @@ export function useProgressionAudioPlayback() {
       }),
     [
       beatsPerBar,
+      stepOffset,
       steps,
       chordPatternId,
       bassPatternId,
@@ -232,6 +255,7 @@ export function useProgressionAudioPlayback() {
 
   const buildInputsRef = useRef({
     steps,
+    stepOffset,
     chordPatternId,
     bassPatternId,
     drumPatternId,
@@ -242,6 +266,7 @@ export function useProgressionAudioPlayback() {
     beatsPerBar,
     swing,
     loopEnabled,
+    countInEnabled,
   });
   // Mirror the freshest input snapshot into a ref so Effect 1's `.then()`
   // closure reads up-to-date values when the dynamic import resolves.
@@ -252,6 +277,7 @@ export function useProgressionAudioPlayback() {
   useEffect(() => {
     buildInputsRef.current = {
       steps,
+      stepOffset,
       chordPatternId,
       bassPatternId,
       drumPatternId,
@@ -262,6 +288,7 @@ export function useProgressionAudioPlayback() {
       beatsPerBar,
       swing,
       loopEnabled,
+      countInEnabled,
     };
   });
 
@@ -505,6 +532,7 @@ export function useProgressionAudioPlayback() {
       let built;
       const currentCacheKey = JSON.stringify({
         beatsPerBar: inputs.beatsPerBar,
+        stepOffset: inputs.stepOffset,
         steps: inputs.steps.map((s) => ({
           root: s.root,
           quality: s.quality,
@@ -568,19 +596,50 @@ export function useProgressionAudioPlayback() {
       // the top of this effect), so partStart is TRANSPORT-RELATIVE: a small lead
       // from position 0, NOT ctx.currentTime + lead. Pairing the rewind with a
       // relative start is what makes every restart begin at chord 0 / bar 1.
-      const partStart = SCHEDULE_LEAD_SECONDS;
+      const countInSec = inputs.countInEnabled ? inputs.beatsPerBar * (60 / inputs.tempo) : 0;
+      if (inputs.countInEnabled) {
+        const beatSec = 60 / inputs.tempo;
+        for (let b = 0; b < inputs.beatsPerBar; b++) {
+          eng.getTransport().scheduleOnce(
+            (audioTime) =>
+              eng.scheduleClick(audio.layers.metronome, audioTime, {
+                accent: b === 0,
+              }),
+            SCHEDULE_LEAD_SECONDS + b * beatSec,
+          );
+        }
+      }
+      const partStart = SCHEDULE_LEAD_SECONDS + countInSec;
       const parts: ProgressionPartHandle[] = [];
       const totalDurationSec = built.totalDurationSec;
 
       let hasFiredOnce = false;
+      let seenFirstOnset = false;
+      let completedLoops = 0;
       const chordOnsetPart = eng.createProgressionPart<ChordOnsetEvent>({
         events: built.chordOnsets, loop: inputs.loopEnabled, loopEnd: totalDurationSec,
         onEvent: (audioTime, event) => {
-          eng.setActiveStep(event.stepIndex, audioTime, event.durationSec, event.cumulativeStartSec, totalDurationSec);
+          const actualStepIndex = event.stepIndex + inputs.stepOffset;
+          eng.setActiveStep(actualStepIndex, audioTime, event.durationSec, event.cumulativeStartSec, totalDurationSec);
           eng.getDraw().schedule(() => {
             if (!hasFiredOnce) { hasFiredOnce = true; setLoading(false); }
             if (event.isFirstBar) {
-              setActiveStepIndex(event.stepIndex);
+              setActiveStepIndex(actualStepIndex);
+              if (event.stepIndex === 0) {
+                if (!seenFirstOnset) {
+                  seenFirstOnset = true;
+                } else if (inputs.loopEnabled) {
+                  completedLoops += 1;
+                  const nextBpm = computeNextRampTempo(
+                    store.get(progressionTempoBpmAtom),
+                    completedLoops,
+                    store.get(tempoRampAtom),
+                  );
+                  if (nextBpm !== null) {
+                    store.set(progressionTempoBpmAtom, nextBpm);
+                  }
+                }
+              }
             }
           }, audioTime);
         },
@@ -652,7 +711,7 @@ export function useProgressionAudioPlayback() {
       if (!inputs.loopEnabled) {
         endEventId = eng.getTransport().scheduleOnce(
           (audioTime) => eng.getDraw().schedule(() => setPlaying(false), audioTime),
-          `+${totalDurationSec + SCHEDULE_LEAD_SECONDS}`,
+          `+${totalDurationSec + SCHEDULE_LEAD_SECONDS + countInSec}`,
         );
       }
 

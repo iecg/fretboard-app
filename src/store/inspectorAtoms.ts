@@ -8,3 +8,4 @@ export const showBoardLegendAtom = atomWithStorage<boolean>(
   false,
 );
 export const focusModeAtom = atom<boolean>(false);
+export const shortcutsModalOpenAtom = atom<boolean>(false);
